@@ -1,0 +1,32 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e4]:
+      - link "OpenDayCare Sala Soles" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e10]:
+          - generic [ref=e11]: OpenDayCare
+          - generic [ref=e12]: Sala Soles
+      - link "Nueva publicación" [ref=e13] [cursor=pointer]:
+        - /url: /crear-publicacion
+      - navigation [ref=e16]:
+        - link "Feed" [ref=e17] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=e20] [cursor=pointer]:
+          - /url: /ninos
+        - link "Avisos" [ref=e25] [cursor=pointer]:
+          - /url: /avisos
+        - link "Mi cuenta" [ref=e28] [cursor=pointer]:
+          - /url: /mi-cuenta
+      - generic [ref=e33]:
+        - generic [ref=e34]: C
+        - generic [ref=e35]:
+          - generic [ref=e36]: Caro Giménez
+          - generic [ref=e37]: Maestra · Soles
+        - link "Cerrar sesión" [ref=e38] [cursor=pointer]:
+          - /url: /login
+    - main [ref=e41]:
+      - paragraph [ref=e43]: Feed (próximos pasos)
+  - generic [ref=e46]:
+    - generic [ref=e47]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=e50]
+  - alert [ref=e54]
