@@ -61,6 +61,18 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - /spec usaremos esta habilidad para crear las especificaciones.
 - /spec-impl usaremos esta habilidad para hacer las implementaciones
+- /verify-spec usaremos este comando para verificar los Acceptance Criteria de un spec ya implementado.
+
+### Agente verificador: `spec-verifier`
+
+Definido en `.opencode/agents/spec-verifier.md`. Se invoca con el comando `/verify-spec <NN-slug>` (`.opencode/commands/verify-spec.md`), ej: `/verify-spec 01-feed-home`.
+
+Qué hace:
+
+- Recorre cada criterio de la sección "Acceptance criteria" del spec en `specs/NN-slug.md` y lo verifica contra el código real.
+- Valida APIs/convenciones de Next.js con Context7 y pantallas con Playwright MCP (screenshots con visión en `.playwright.mcp/`, comparados contra `references/Open-DayCare/pantallas/`). Arranca el dev server con `pnpm run dev` si hace falta.
+- Veredicto por criterio: ✅ / ❌ / ⚠️ con evidencia (archivo, línea, screenshot) y tabla resumen final.
+- Corrige y marca los checks (`- [ ]` → `- [x]`): tiene permiso de edición **solo en `specs/**`**; las correcciones de código de la app las reporta como sugerencias (las aplica el agente principal).
 
 ## Reglas de codigo
 
