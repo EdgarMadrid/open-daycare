@@ -1,6 +1,6 @@
 # SPEC 01 — Home `/` con el feed estilo mockup `feed.dc.html`
 
-> **Estado:** Borrador
+> **Estado:** approved
 > **Depende de:** ninguna
 > **Fecha:** 2026-12-06
 > **Objetivo:** Implementar la plantilla `references/Open-DayCare/pantallas/feed.dc.html` como la ruta `/`, con fidelidad pixel-level al mockup en desktop y versión responsive (topbar + drawer) en móvil, con datos ficticios, componentes finamente descompuestos para máxima reutilización, y sin autenticación ni base de datos.
@@ -73,16 +73,16 @@ export type PostType = "achievement" | "activity" | "announcement";
 
 export interface MockPost {
   id: string;
-  child: string | null;    // nombre del niño; null para announcement general
-  initials: string;        // letra del avatar, ej. "M"
-  avatarColor: string;     // fondo del avatar, ej. "#A9D9E8"
+  child: string | null; // nombre del niño; null para announcement general
+  initials: string; // letra del avatar, ej. "M"
+  avatarColor: string; // fondo del avatar, ej. "#A9D9E8"
   avatarTextColor: string;
-  time: string;            // "14:20"
-  meta: string;            // contenido visible: "publicado por vos"
-  type: PostType;          // el chip muestra LOGRO | ACTIVIDAD | ANUNCIO vía POST_TYPE_STYLES
-  audience: string;        // contenido visible: "familia de Mateo"
-  text: string;            // cuerpo del post
-  photo?: string;          // si hay foto: etiqueta visible, ej. "Foto · pintando con témperas"
+  time: string; // "14:20"
+  meta: string; // contenido visible: "publicado por vos"
+  type: PostType; // el chip muestra LOGRO | ACTIVIDAD | ANUNCIO vía POST_TYPE_STYLES
+  audience: string; // contenido visible: "familia de Mateo"
+  text: string; // cuerpo del post
+  photo?: string; // si hay foto: etiqueta visible, ej. "Foto · pintando con témperas"
   hearts: number;
   comments: number;
 }
@@ -90,10 +90,28 @@ export interface MockPost {
 
 ```ts
 // components/ui/Chip.tsx — mapeo type → estilo/label del chip (labels visibles en español)
-export const POST_TYPE_STYLES: Record<PostType, { label: string; bg: string; dot: string; text: string }> = {
-  achievement:  { label: "LOGRO",     bg: "#CFEBD8", dot: "#3E9B6C", text: "#3E9B6C" },
-  activity:     { label: "ACTIVIDAD", bg: "#C7E7F1", dot: "#2E89A6", text: "#2E89A6" },
-  announcement: { label: "ANUNCIO",   bg: "#CCD8F4", dot: "#4E72C8", text: "#4E72C8" },
+export const POST_TYPE_STYLES: Record<
+  PostType,
+  { label: string; bg: string; dot: string; text: string }
+> = {
+  achievement: {
+    label: "LOGRO",
+    bg: "#CFEBD8",
+    dot: "#3E9B6C",
+    text: "#3E9B6C",
+  },
+  activity: {
+    label: "ACTIVIDAD",
+    bg: "#C7E7F1",
+    dot: "#2E89A6",
+    text: "#2E89A6",
+  },
+  announcement: {
+    label: "ANUNCIO",
+    bg: "#CCD8F4",
+    dot: "#4E72C8",
+    text: "#4E72C8",
+  },
 };
 ```
 
@@ -157,12 +175,12 @@ Responsive:
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Tailwind 4 con Turbopack difiere en cómo resuelve clases arbitrarias | Paso 9 de calibración cubre desvíos; verificar contra el mockup real en el navegador. |
-| Fredoka tiene pesos limitados (400–700) frente a los del mockup | Ya cubierto: el mockup usa solo 400–700. Confirmar en el paso de fuentes. |
+| Riesgo                                                                              | Mitigación                                                                                     |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Tailwind 4 con Turbopack difiere en cómo resuelve clases arbitrarias                | Paso 9 de calibración cubre desvíos; verificar contra el mockup real en el navegador.          |
+| Fredoka tiene pesos limitados (400–700) frente a los del mockup                     | Ya cubierto: el mockup usa solo 400–700. Confirmar en el paso de fuentes.                      |
 | Fidelidad se degrada al traducir inline → Tailwind (sombras compuestas, gradientes) | Clases arbitrarias con valores exactos del mockup; comparación side-by-side al final (paso 9). |
-| El scroll `h-screen` del main del mockup no sirve en móvil | En móvil el scroll es el de la página; en desktop se mantiene igual al mockup. |
+| El scroll `h-screen` del main del mockup no sirve en móvil                          | En móvil el scroll es el de la página; en desktop se mantiene igual al mockup.                 |
 
 ## Qué **no** está en este spec
 
