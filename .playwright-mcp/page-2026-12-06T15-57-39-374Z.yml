@@ -1,0 +1,95 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - banner [ref=f4e3]:
+      - link "OpenDayCare Sala Soles" [ref=f4e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f4e9]:
+          - generic [ref=f4e10]: OpenDayCare
+          - generic [ref=f4e11]: Sala Soles
+      - button "Abrir menú" [ref=f4e12]
+    - complementary [ref=f4e16]:
+      - link "OpenDayCare Sala Soles" [ref=f4e17] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f4e22]:
+          - generic [ref=f4e23]: OpenDayCare
+          - generic [ref=f4e24]: Sala Soles
+      - link "Nueva publicación" [ref=f4e25] [cursor=pointer]:
+        - /url: /crear-publicacion
+      - navigation [ref=f4e28]:
+        - link "Feed" [ref=f4e29] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f4e32] [cursor=pointer]:
+          - /url: /ninos
+        - link "Avisos" [ref=f4e37] [cursor=pointer]:
+          - /url: /avisos
+        - link "Mi cuenta" [ref=f4e40] [cursor=pointer]:
+          - /url: /mi-cuenta
+      - generic [ref=f4e45]:
+        - generic [ref=f4e46]: C
+        - generic [ref=f4e47]:
+          - generic [ref=f4e48]: Caro Giménez
+          - generic [ref=f4e49]: Maestra · Soles
+        - link "Cerrar sesión" [ref=f4e50] [cursor=pointer]:
+          - /url: /login
+    - main [ref=f4e53]:
+      - generic [ref=f4e54]:
+        - generic [ref=f4e55]:
+          - generic [ref=f4e56]: GUARDERÍA · SALA SOLES
+          - heading "Buenas, Caro" [level=1] [ref=f4e57]
+          - paragraph [ref=f4e58]: 12 niños · martes 17 jun
+        - link "C Compartí un momento…" [ref=f4e59] [cursor=pointer]:
+          - /url: /crear-publicacion
+          - generic [ref=f4e60]: C
+          - generic [ref=f4e61]: Compartí un momento…
+        - generic [ref=f4e66]: PUBLICADO HOY
+        - generic [ref=f4e69]:
+          - article [ref=f4e70]:
+            - generic [ref=f4e71]:
+              - generic [ref=f4e72]: M
+              - generic [ref=f4e73]:
+                - generic [ref=f4e74]: Mateo
+                - generic [ref=f4e75]: 14:20 · publicado por vos
+              - generic [ref=f4e76]: LOGRO
+            - generic [ref=f4e79]: "Para: familia de Mateo"
+            - paragraph [ref=f4e80]: ¡Usó el orinal solito por primera vez! Estaba feliz de contárselo a todos. Un gran paso.
+            - generic [ref=f4e81]:
+              - generic [ref=f4e82]: "3"
+              - link "1" [ref=f4e85] [cursor=pointer]:
+                - /url: /detalle-publicacion
+              - link "Editar" [ref=f4e88] [cursor=pointer]:
+                - /url: /crear-publicacion
+          - article [ref=f4e89]:
+            - generic [ref=f4e90]:
+              - generic [ref=f4e91]: M
+              - generic [ref=f4e92]:
+                - generic [ref=f4e93]: Mateo
+                - generic [ref=f4e94]: 09:40 · publicado por vos
+              - generic [ref=f4e95]: ACTIVIDAD
+            - generic [ref=f4e98]: "Para: familia de Mateo"
+            - paragraph [ref=f4e99]: Pintamos con témperas esta mañana. Mateo eligió el azul para todo y se concentró un montón mezclando colores.
+            - link "Foto · pintando con témperas" [ref=f4e100] [cursor=pointer]:
+              - /url: /foto
+            - generic [ref=f4e106]:
+              - generic [ref=f4e107]: "5"
+              - link "2" [ref=f4e110] [cursor=pointer]:
+                - /url: /detalle-publicacion
+              - link "Editar" [ref=f4e113] [cursor=pointer]:
+                - /url: /crear-publicacion
+          - article [ref=f4e114]:
+            - generic [ref=f4e115]:
+              - generic [ref=f4e119]:
+                - generic [ref=f4e120]: Anuncio general
+                - generic [ref=f4e121]: 07:50 · publicado por vos
+              - generic [ref=f4e122]: ANUNCIO
+            - generic [ref=f4e125]: "Para: toda la sala"
+            - paragraph [ref=f4e126]: El viernes salimos al parque por la mañana. Recuerden mandar gorra y una botellita de agua.
+            - generic [ref=f4e127]:
+              - generic [ref=f4e128]: "8"
+              - link "0" [ref=f4e131] [cursor=pointer]:
+                - /url: /detalle-publicacion
+              - link "Editar" [ref=f4e134] [cursor=pointer]:
+                - /url: /crear-publicacion
+  - generic [ref=f4e137]:
+    - generic [ref=f4e138]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=f4e141]
+  - alert [ref=f4e145]
