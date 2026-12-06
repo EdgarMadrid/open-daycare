@@ -65,3 +65,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## Reglas de codigo
 
 - Usar codigo limpio, nombre, funciones, varibles, etc en ingles.
+
+## dev server
+
+- nunca uses npm, siempre usa pnpm.
