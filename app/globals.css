@@ -10,7 +10,22 @@ body {
   font-family: var(--font-nunito), system-ui, sans-serif;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
+@layer base {
+  /* Match the mockup: default line-height instead of Tailwind preflight's 1.5 */
+  html {
+    line-height: normal;
+  }
+
+  /* Styled scrollbar copied from the mockup */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #e4d6c4;
+    border-radius: 8px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
 }
+

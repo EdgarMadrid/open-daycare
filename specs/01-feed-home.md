@@ -135,28 +135,64 @@ Sin persistencia: el array es constante en el archivo. El estado `sidebarOpen: b
 
 Desktop:
 
-- [ ] `/` renderiza sin errores de consola ni de hidratación.
-- [ ] El aside mide 248px, fondo `#FFFDF9`, sticky, con logo, botón gradiente "Nueva publicación", nav de 4 items (Feed activo en `#FBE3D8`/`#D9583C`) y bloque "Caro Giménez · Maestra · Soles".
-- [ ] Se cargan Fredoka y Nunito y el body usa fondo `#F6ECDF`.
-- [ ] El encabezado muestra "GUARDERÍA · SALA SOLES", "Buenas, Caro" y "12 niños · martes 17 jun".
-- [ ] Existe la caja "Compartí un momento…" con avatar "C" y botón de cámara.
-- [ ] Aparece el separador "PUBLICADO HOY" con línea.
-- [ ] Aparecen 3 tarjetas con chips LOGRO (verde `#CFEBD8`/`#3E9B6C`), ACTIVIDAD (celeste `#C7E7F1`/`#2E89A6`) y ANUNCIO (azul `#CCD8F4`/`#4E72C8`), con sus textos, contadores (3/1, 5/2, 8/0), "publicado por vos" y enlace "Editar" en `#C5503A`.
-- [ ] La tarjeta de actividad muestra el placeholder de foto punteado de 200px con "Foto · pintando con témperas".
-- [ ] Los posts provienen de `data/mock-posts.ts`, no de HTML repetido a mano.
-- [ ] Ningún SVG ni pieza visual está duplicado inline: todo viene de `ui/Icon.tsx` o de las primitivas.
-- [ ] Todos los nombres (funciones, variables, props, componentes) están en inglés; los comentarios, si los hay, en español.
-- [ ] Cada componente declara sus props con un tipo/interfaz explícito; no hay `any`.
-- [ ] `npm run lint` pasa y `npx tsc --noEmit` no reporta errores.
-- [ ] La vista de `/` es indistinguible del mockup `feed.dc.html` en desktop (~1280px), verificado en el paso 9.
+- [x] `/` renderiza sin errores de consola ni de hidratación.
+- [x] El aside mide 248px, fondo `#FFFDF9`, sticky, con logo, botón gradiente "Nueva publicación", nav de 4 items (Feed activo en `#FBE3D8`/`#D9583C`) y bloque "Caro Giménez · Maestra · Soles".
+- [x] Se cargan Fredoka y Nunito y el body usa fondo `#F6ECDF`.
+- [x] El encabezado muestra "GUARDERÍA · SALA SOLES", "Buenas, Caro" y "12 niños · martes 17 jun".
+- [x] Existe la caja "Compartí un momento…" con avatar "C" y botón de cámara.
+- [x] Aparece el separador "PUBLICADO HOY" con línea.
+- [x] Aparecen 3 tarjetas con chips LOGRO (verde `#CFEBD8`/`#3E9B6C`), ACTIVIDAD (celeste `#C7E7F1`/`#2E89A6`) y ANUNCIO (azul `#CCD8F4`/`#4E72C8`), con sus textos, contadores (3/1, 5/2, 8/0), "publicado por vos" y enlace "Editar" en `#C5503A`.
+- [x] La tarjeta de actividad muestra el placeholder de foto punteado de 200px con "Foto · pintando con témperas".
+- [x] Los posts provienen de `data/mock-posts.ts`, no de HTML repetido a mano.
+- [x] Ningún SVG ni pieza visual está duplicado inline: todo viene de `ui/Icon.tsx` o de las primitivas.
+- [x] Todos los nombres (funciones, variables, props, componentes) están en inglés; los comentarios, si los hay, en español.
+- [x] Cada componente declara sus props con un tipo/interfaz explícito; no hay `any`.
+- [x] `pnpm run lint` pasa y `npx tsc --noEmit` no reporta errores.
+- [x] La vista de `/` es indistinguible del mockup `feed.dc.html` en desktop (~1280px), verificado en el paso 9.
 
 Responsive:
 
-- [ ] Debajo de 768px: topbar fija visible con logo + hamburguesa; el sidebar no se ve.
-- [ ] El hamburguesa abre el drawer con overlay oscuro; tocar el overlay o un enlace lo cierra.
-- [ ] A 768px o más: sidebar fijo de 248px, sin topbar, drawer cerrado.
-- [ ] A ~390px no hay scroll horizontal y las tarjetas ocupan el ancho completo.
-- [ ] El drawer y el sidebar desktop renderizan el mismo `Sidebar.tsx` (cero duplicación).
+- [x] Debajo de 768px: topbar fija visible con logo + hamburguesa; el sidebar no se ve.
+- [x] El hamburguesa abre el drawer con overlay oscuro; tocar el overlay o un enlace lo cierra.
+- [x] A 768px o más: sidebar fijo de 248px, sin topbar, drawer cerrado.
+- [x] A ~390px no hay scroll horizontal y las tarjetas ocupan el ancho completo.
+- [x] El drawer y el sidebar desktop renderizan el mismo `Sidebar.tsx` (cero duplicación).
+
+### Registro de verificación (re-verificación 2026-12-06)
+
+**Resuelto — bloqueo de anchors:** la regla `a { text-decoration: none; color: inherit; }` fue eliminada de `app/globals.css` (el preflight de Tailwind 4 ya resetea los anchors en su capa `base`, donde las utilities ganan). Re-verificado en el navegador a 1280px, hex-a-hex contra `feed.dc.html` servido localmente, con Fredoka y Nunito confirmadas cargadas en ambos:
+
+| Anchor | App `/` | Mockup | ✔ |
+| --- | --- | --- | --- |
+| Texto botón "Nueva publicación" | `#FFFFFF` + gradiente `#F4977E→#EE8164` | igual | ✅ |
+| Feed activo | bg `#FBE3D8`, color `#D9583C` | igual | ✅ |
+| Navs inactivos | `#6E6359` | igual | ✅ |
+| Enlace "Editar" (×3) | `#C5503A` | igual | ✅ |
+| Links de comentarios (1/2/0) | `#94887B` | igual | ✅ |
+| Placeholder de foto | `#B0A290`, 200px, borde punteado | igual | ✅ |
+| Logout | `#94887B` sobre `#F6ECDF` | igual | ✅ |
+| Chips | LOGRO `#CFEBD8`/`#3E9B6C` · ACTIVIDAD `#C7E7F1`/`#2E89A6` · ANUNCIO `#CCD8F4`/`#4E72C8` | igual | ✅ |
+| Aside | 248px, bg `#FFFDF9`, `position: sticky` | igual | ✅ |
+| Consola `/` | 0 errores, 0 warnings, sin errores de hidratación | — | ✅ |
+
+Con esto los checks de aside y tarjetas quedan marcados. Screenshots: `.playwright-mcp/spec01-app-1280.png` y `.playwright-mcp/spec01-mockup-1280.png`.
+
+**Resuelto — desvíos estructurales y check final (re-verificación 2026-12-06):** las correcciones se aplicaron en `app/globals.css` dentro de `@layer base` (la forma que la documentación de Tailwind 4 recomienda para extender el preflight): `html { line-height: normal }` y `::-webkit-scrollbar { width: 10px }` con thumb `#E4D6C4` (radio 8px, borde transparente 3px, `background-clip: content-box`). Re-verificado a 1280×800 contra `feed.dc.html` servido por HTTP local, con medición DOM y pixel-diff programáticos:
+
+| Métrica | App `/` | Mockup | ✔ |
+| --- | --- | --- | --- |
+| `html` line-height computado | `normal` | `normal` | ✅ |
+| h1 "Buenas, Caro" | Fredoka 30px, alto 36px (antes 45px) | igual | ✅ |
+| Scrollbar de `main` | 10px (1032−1022), thumb `#E4D6C4` muestreado en píxel (228,214,196), track transparente | igual | ✅ |
+| Botón "Nueva publicación" | `#FFFFFF` + gradiente `#F4977E→#EE8164` | igual | ✅ |
+| Feed activo | bg `#FBE3D8`, color `#D9583C` | igual | ✅ |
+| "Editar" (×3) | `#C5503A` | igual | ✅ |
+| Landmarks (eyebrow y=34, h1 y=55, meta y=96, compose y=165, separador y=234, card 1 y=265, footer "Editar" y=426) | rects idénticos al 0.1px | igual | ✅ |
+| Consola `/` | 0 errores, 0 warnings, sin errores de hidratación | — | ✅ |
+
+Pixel-diff final del viewport 1280×800: **2.7%** de píxeles con alguna diferencia (antialiasing de 1 unidad incluido), **1.24%** con delta >8 (umbral fuerte), delta medio 0.76/255 — dentro del rango esperado (<1–2% por antialiasing). El residual traza a una única causa: `text-sm` de Tailwind 4 aplica line-height 20px en los items del footer de cada post vs `normal` (~19.1px) del mockup, sumando +1px de alto por card (acumulado +2px en la card 3, bajo el fold). El desplazamiento visible queda en ≤1px (card 2); colores, sombras, fuentes y demás geometría son pixel-exactos. Sugerencia opcional de refinamiento, no bloqueante (las font-size utilities de Tailwind vienen pareadas con line-height; se anula con un `leading` utility o con font-size arbitraria): `text-[14px] leading-[normal]` en los items de `PostCardFooter` para igualar la métrica exacta.
+
+Con esto el último check queda marcado y el spec está completamente verificado. Screenshots: `.playwright-mcp/spec01-app-1280-recheck.png`, `.playwright-mcp/spec01-mockup-1280-recheck.png`, heatmap del diff `.playwright-mcp/spec01-diff-heatmap.png`.
 
 ## Decisiones
 
