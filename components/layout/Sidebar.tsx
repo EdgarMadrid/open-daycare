@@ -1,0 +1,56 @@
+import { ActionButton } from "@/components/ui/ActionButton";
+import { Avatar } from "@/components/ui/Avatar";
+import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
+import { NavItem } from "@/components/ui/NavItem";
+
+const NAV_ITEMS = [
+  { icon: "home" as const, label: "Feed", href: "/", active: true },
+  { icon: "kids" as const, label: "Niños", href: "/ninos", active: false },
+  { icon: "bell" as const, label: "Avisos", href: "/avisos", active: false },
+  { icon: "user" as const, label: "Mi cuenta", href: "/mi-cuenta", active: false },
+];
+
+interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ onNavigate }: SidebarProps) {
+  return (
+    <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
+      <Logo />
+      <ActionButton href="/crear-publicacion" onClick={onNavigate}>
+        <Icon name="plus" size={17} strokeWidth={2.4} />
+        Nueva publicación
+      </ActionButton>
+      <nav className="flex flex-1 flex-col gap-1">
+        {NAV_ITEMS.map((item) => (
+          <NavItem
+            key={item.href}
+            icon={item.icon}
+            label={item.label}
+            href={item.href}
+            active={item.active}
+          />
+        ))}
+      </nav>
+      <div className="mt-[10px] border-t border-[#ECE0D0] pt-[14px]">
+        <div className="flex items-center gap-[11px] px-2 py-[6px]">
+          <Avatar initials="C" bg="#F2937A" text="#FFFFFF" />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-extrabold text-[#3F362E]">Caro Giménez</div>
+            <div className="text-xs text-[#A89A8B]">Maestra · Soles</div>
+          </div>
+          <a
+            href="/login"
+            title="Cerrar sesión"
+            onClick={onNavigate}
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B]"
+          >
+            <Icon name="logout" size={16} />
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
