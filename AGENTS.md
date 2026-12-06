@@ -37,6 +37,31 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
-## MCPs
+## Commands
 
-- Playwright Screenshots y cualiquier cosa realcionada a Playwright tienen que estar guardados en la carpeta .playwright.mcp, si no existe, entonces debes crearla.
+- Dev: `npm run dev` · Build: `npm run build` · Lint only: `npm run lint` (there is no test suite, no typecheck script — verify types with `npx tsc --noEmit`).
+- Both `package-lock.json` and `pnpm-lock.yaml` exist. Use whichever is already set up; do not switch package managers or regenerate the other lockfile.
+
+## Stack quirks
+
+- Next.js 16.5 + React 19.3, App Router, Tailwind CSS 4 wired through Turbopack in `next.config.ts` (`experimental.turbopack.rules`, not PostCSS). `cacheComponents` and `partialPrefetching` are enabled — follow the Next 16 docs in `node_modules/next/dist/docs/`, not pre-16 habits.
+- README is the untouched create-next-app template; trust code/config over it.
+
+## Repo layout
+
+- `references/Open-DayCare/` — static design mockups (`pantallas/*.dc.html` + screenshots) of the planned daycare app UI. Reference only; nothing imports them. The live app is still the scaffold (`app/page.tsx`, `app/layout.tsx`).
+- `.agents/skills/` — repo-local skills (`spec`, `spec-impl`) for spec-driven feature work; specs are meant to land in `specs/`.
+
+## Playwright MCP
+
+- Any Playwright output (screenshots, etc.) must be saved in `.playwright.mcp/` (create it if missing). It is gitignored.
+- Context7 Usaremos este MCP para traer la documentacion actualizada de los frameworks.
+
+## spec Driven Development
+
+- /spec usaremos esta habilidad para crear las especificaciones.
+- /spec-impl usaremos esta habilidad para hacer las implementaciones
+
+## Reglas de codigo
+
+- Usar codigo limpio, nombre, funciones, varibles, etc en ingles.
