@@ -28,7 +28,11 @@ export function AppShell({ children }: AppShellProps) {
         <Sidebar active={activeItem} />
       </div>
       <Topbar onMenuClick={() => setSidebarOpen(true)} />
-      <SidebarDrawer open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <SidebarDrawer
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        active={activeItem}
+      />
       <main className="min-w-0 flex-1 pt-16 md:h-screen md:overflow-y-auto md:pt-0">
         {children}
       </main>

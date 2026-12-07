@@ -1,13 +1,14 @@
 "use client";
 
-import { Sidebar } from "./Sidebar";
+import { Sidebar, type NavActiveItem } from "./Sidebar";
 
 interface SidebarDrawerProps {
   open: boolean;
   onClose: () => void;
+  active?: NavActiveItem;
 }
 
-export function SidebarDrawer({ open, onClose }: SidebarDrawerProps) {
+export function SidebarDrawer({ open, onClose, active }: SidebarDrawerProps) {
   return (
     <>
       <div
@@ -21,7 +22,7 @@ export function SidebarDrawer({ open, onClose }: SidebarDrawerProps) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <Sidebar onNavigate={onClose} />
+        <Sidebar onNavigate={onClose} active={active} />
       </div>
     </>
   );
