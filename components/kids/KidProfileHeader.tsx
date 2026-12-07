@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import type { MockKid } from "@/data/mock-kids";
@@ -36,12 +37,11 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
 
 export function KidBackLink() {
   return (
-    <a
+    <Link
       href="/kids"
       className="mb-5 flex items-center gap-[7px] text-[14px] font-bold text-[#94887B]"
     >
       <Icon name="chevron-left" size={18} strokeWidth={2.2} />
       Volver a Niños
-    </a>
-  );
+    </Link>  );
 }
