@@ -42,5 +42,5 @@ next-env.d.ts
 
 
 # playwright
-.playwright.mcp/*
+.playwright-mcp/*
 .playwright-mcp/*
