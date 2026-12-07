@@ -27,7 +27,7 @@ export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
-      <ActionButton href="/crear-publicacion" onClick={onNavigate}>
+      <ActionButton href="/crear-publicacion" onClick={onNavigate} className="mb-[18px] w-full py-3">
         <Icon name="plus" size={17} strokeWidth={2.4} />
         Nueva publicación
       </ActionButton>
