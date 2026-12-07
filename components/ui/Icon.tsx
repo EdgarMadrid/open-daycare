@@ -13,7 +13,11 @@ export type IconName =
   | "comment"
   | "image"
   | "megaphone"
-  | "menu";
+  | "menu"
+  | "search"
+  | "chevron-right"
+  | "chevron-left"
+  | "alert-triangle";
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
   name: IconName;
@@ -69,6 +73,20 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <path d="m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6" />
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
+  "chevron-right": <path d="m9 18 6-6-6-6" />,
+  "chevron-left": <path d="m15 18-6-6 6-6" />,
+  "alert-triangle": (
+    <>
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 20, ...rest }: IconProps) {

@@ -54,7 +54,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## Playwright MCP
 
-- Any Playwright output (screenshots, etc.) must be saved in `.playwright.mcp/` (create it if missing). It is gitignored.
+- Any Playwright output (screenshots, etc.) must be saved in `.playwright-mcp/` (create it if missing). It is gitignored.
 - Context7 Usaremos este MCP para traer la documentacion actualizada de los frameworks.
 
 ## spec Driven Development

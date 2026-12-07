@@ -32,7 +32,7 @@ Tu labor es revisar, corregir y marcar los checks del "Acceptance criteria" de u
    - Usa Context7 (MCP) para comprobar que el código sigue las recomendaciones actuales de Next.js (APIs, App Router, convenciones). Si un criterio depende de una API de Next.js, confirma con Context7 antes de marcar el check.
 5. Validación de pantallas:
    - Si el criterio tiene que ver con una pantalla/UI, usa el MCP de Playwright para navegar a la pantalla y tomar un screenshot.
-   - Los screenshots se guardan en `.playwright.mcp/` (crea el directorio si no existe; está gitignoreado).
+   - Los screenshots se guardan en `.playwright-mcp/` (crea el directorio si no existe; está gitignoreado).
    - Si la app no está corriendo, arranca el dev server en background con `pnpm run dev` (nunca npm) y espera a que esté listo.
    - Compara el screenshot con las referencias en `references/Open-DayCare/pantallas/` usando tu capacidad de visión. Reporta diferencias visuales relevantes.
 6. Veredicto por criterio: ✅ cumplido / ❌ no cumplido / ⚠️ parcial, con evidencia (archivo, línea, screenshot) y sugerencia de corrección.
