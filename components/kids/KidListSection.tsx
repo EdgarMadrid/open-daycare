@@ -13,7 +13,9 @@ export function KidListSection({ kids, label = "SALA SOLES" }: KidListSectionPro
         <span className="text-[12.5px] font-extrabold tracking-[.8px] text-[#3F362E]">
           {label}
         </span>
-        <span className="text-[13px] text-[#A89A8B]">{kids.length} niños</span>
+        <span className="text-[13px] text-[#A89A8B]">
+          {kids.length} {kids.length === 1 ? "niño" : "niños"}
+        </span>
         <span className="h-px flex-1 bg-[#E7DAC8]" />
       </div>
       <div className="grid gap-[14px] md:grid-cols-2">
