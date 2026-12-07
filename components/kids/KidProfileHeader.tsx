@@ -17,7 +17,7 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
         fontSize={34}
       />
       <div className="flex-1">
-        <h1 className="m-0 whitespace-nowrap font-(family-name:--font-fredoka) text-[28px] font-semibold text-[#3F362E]">
+        <h1 className="m-0 font-(family-name:--font-fredoka) text-[28px] font-semibold text-[#3F362E] md:whitespace-nowrap">
           {kid.fullName}
         </h1>
         <p className="m-0 mt-[3px] text-[15px] text-[#94887B]">
