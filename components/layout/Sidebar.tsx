@@ -4,18 +4,26 @@ import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { NavItem } from "@/components/ui/NavItem";
 
-const NAV_ITEMS = [
-  { icon: "home" as const, label: "Feed", href: "/", active: true },
-  { icon: "kids" as const, label: "Niños", href: "/ninos", active: false },
-  { icon: "bell" as const, label: "Avisos", href: "/avisos", active: false },
-  { icon: "user" as const, label: "Mi cuenta", href: "/mi-cuenta", active: false },
+export type NavActiveItem = "feed" | "kids" | "notices" | "account";
+
+const NAV_ITEMS: Array<{
+  id: NavActiveItem;
+  icon: "home" | "kids" | "bell" | "user";
+  label: string;
+  href: string;
+}> = [
+  { id: "feed", icon: "home", label: "Feed", href: "/" },
+  { id: "kids", icon: "kids", label: "Niños", href: "/kids" },
+  { id: "notices", icon: "bell", label: "Avisos", href: "/avisos" },
+  { id: "account", icon: "user", label: "Mi cuenta", href: "/mi-cuenta" },
 ];
 
 interface SidebarProps {
   onNavigate?: () => void;
+  active?: NavActiveItem;
 }
 
-export function Sidebar({ onNavigate }: SidebarProps) {
+export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
@@ -30,7 +38,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             icon={item.icon}
             label={item.label}
             href={item.href}
-            active={item.active}
+            active={item.id === active}
           />
         ))}
       </nav>
