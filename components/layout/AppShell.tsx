@@ -34,7 +34,7 @@ export function AppShell({ children }: AppShellProps) {
         active={activeItem}
       />
       <main className="min-w-0 flex-1 pt-16 md:h-screen md:overflow-y-auto md:pt-0">
-        {children}
+        <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
     </div>
   );
