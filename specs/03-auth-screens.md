@@ -1,6 +1,6 @@
 # SPEC 03 — Pantallas de autenticación: `/auth/login` y `/auth/activate-account` estilo mockups `login.dc.html` + `activar-cuenta.dc.html`
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** — (independiente de SPEC 01/02; no usa AppShell)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Implementar los mockups `references/Open-DayCare/pantallas/login.dc.html` y `activar-cuenta.dc.html` como las rutas `/auth/login` (layout partido con panel gradiente) y `/auth/activate-account` (layout centrado), con fidelidad pixel-level, sin el selector "Personal / Familia" del login, inputs controlados con valores default del mockup, botones y submits solo visuales (sin auth real), cross-links funcionales entre ambas pantallas y textos en español neutro (sin voseo).
@@ -100,32 +100,32 @@ El mockup usa voseo; se reemplaza por formas neutras sin cambiar estructura visu
 
 `/auth/login` (desktop):
 
-- [ ] Renderiza sin errores de consola ni hidratación.
-- [ ] Layout 2 columnas `1.05fr / 1fr`, panel izquierdo gradiente exacto con 2 círculos decorativos.
-- [ ] Logo + "OpenDayCare" (Fredoka 600 21px), titular 42px en 2 líneas con `<br>`, párrafo y pie "🌿 Guardería Sala Soles".
-- [ ] Panel derecho: "Iniciar sesión" 30px, subtítulo, EMAIL con default `caro@opendaycare.com`, CONTRASEÑA con placeholder `••••••••`.
-- [ ] Inputs: radio 14px, borde `#EADFD0`, fondo blanco; labels uppercase estilo exacto; editables.
-- [ ] Link "¿Olvidaste tu contraseña?" alineado a la derecha, `#C5503A`, 13.5px, 700; solo visual.
-- [ ] Botón gradiente "Iniciar sesión" con sombra; al hacer click no navega (visual).
-- [ ] **No existe** el selector "INGRESO COMO / Personal / Familia".
-- [ ] Footer: "¿Te invitó la guardería? Activa tu cuenta" con link funcional a `/auth/activate-account`.
+- [x] Renderiza sin errores de consola ni hidratación.
+- [x] Layout 2 columnas `1.05fr / 1fr`, panel izquierdo gradiente exacto con 2 círculos decorativos.
+- [x] Logo + "OpenDayCare" (Fredoka 600 21px), titular 42px en 2 líneas con `<br>`, párrafo y pie "🌿 Guardería Sala Soles".
+- [x] Panel derecho: "Iniciar sesión" 30px, subtítulo, EMAIL con default `caro@opendaycare.com`, CONTRASEÑA con placeholder `••••••••`.
+- [x] Inputs: radio 14px, borde `#EADFD0`, fondo blanco; labels uppercase estilo exacto; editables.
+- [x] Link "¿Olvidaste tu contraseña?" alineado a la derecha, `#C5503A`, 13.5px, 700; solo visual.
+- [x] Botón gradiente "Iniciar sesión" con sombra; al hacer click no navega (visual).
+- [x] **No existe** el selector "INGRESO COMO / Personal / Familia".
+- [x] Footer: "¿Te invitó la guardería? Activa tu cuenta" con link funcional a `/auth/activate-account`.
 
 `/auth/activate-account` (desktop):
 
-- [ ] Layout centrado max-width 440px sobre fondo `#FBF4EC`.
-- [ ] Logo 58px gradiente con sombra naranja.
-- [ ] Card de invitación: avatar 44px "M" `#A9D9E8`/`#1F7A93`, textos "Te invitaron a seguir a" / "Mateo · Sala Soles".
-- [ ] CÓDIGO DE INVITACIÓN con default `7K4P9` (letras 18px Fredoka, spacing 3px), EMAIL default `lucia.fernandez@gmail.com`, CREAR CONTRASEÑA con borde `#F2A78E` — todos editables.
-- [ ] Label de autorización `#FBF1D6` con checkbox 24px `#5FB97E` marcado por default y toggleable al click.
-- [ ] Botón gradiente "Activar mi cuenta"; al hacer click no navega (visual).
-- [ ] Footer: "¿Ya tienes cuenta? Iniciar sesión" con link funcional a `/auth/login`.
+- [x] Layout centrado max-width 440px sobre fondo `#FBF4EC`.
+- [x] Logo 58px gradiente con sombra naranja.
+- [x] Card de invitación: avatar 44px "M" `#A9D9E8`/`#1F7A93`, textos "Te invitaron a seguir a" / "Mateo · Sala Soles".
+- [x] CÓDIGO DE INVITACIÓN con default `7K4P9` (letras 18px Fredoka, spacing 3px), EMAIL default `lucia.fernandez@gmail.com`, CREAR CONTRASEÑA con borde `#F2A78E` — todos editables.
+- [x] Label de autorización `#FBF1D6` con checkbox 24px `#5FB97E` marcado por default y toggleable al click.
+- [x] Botón gradiente "Activar mi cuenta"; al hacer click no navega (visual).
+- [x] Footer: "¿Ya tienes cuenta? Iniciar sesión" con link funcional a `/auth/login`.
 
 General:
 
-- [ ] Datos desde `data/mock-invites.ts`; textos en español neutro (sin voseo); nombres de código en inglés.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] Móvil ~390px: sin scroll horizontal en ambas rutas; login apila el panel gradiente como header compacto.
-- [ ] Fidelidad pixel-level vs mockups verificada con Playwright en los dos tamaños.
+- [x] Datos desde `data/mock-invites.ts`; textos en español neutro (sin voseo); nombres de código en inglés.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Móvil ~390px: sin scroll horizontal en ambas rutas; login apila el panel gradiente como header compacto.
+- [x] Fidelidad pixel-level vs mockups verificada con Playwright en los dos tamaños.
 
 ## Decisiones
 
