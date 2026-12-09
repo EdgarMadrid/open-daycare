@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ROOMS } from "@/data/mock-kids";
 
@@ -15,6 +16,18 @@ const labelClass =
   "mb-2 block text-[12px] font-extrabold tracking-[.7px] text-[#94887B]";
 
 export function AddKidModal({ open, onClose }: AddKidModalProps) {
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    nameRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -23,8 +36,12 @@ export function AddKidModal({ open, onClose }: AddKidModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Agregar niño"
+      onClick={onClose}
     >
-      <div className="w-full max-w-[520px] overflow-hidden rounded-[24px] border border-[#ECE0D0] bg-[#FBF4EC] shadow-[0_20px_50px_-24px_rgba(63,54,46,.35)]">
+      <div
+        className="w-full max-w-[520px] overflow-hidden rounded-[24px] border border-[#ECE0D0] bg-[#FBF4EC] shadow-[0_20px_50px_-24px_rgba(63,54,46,.35)]"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-[#ECE0D0] px-[26px] py-5">
           <button
             type="button"
@@ -50,6 +67,7 @@ export function AddKidModal({ open, onClose }: AddKidModalProps) {
           </label>
           <input
             id="add-kid-name"
+            ref={nameRef}
             type="text"
             placeholder="Ej. Martina López"
             className={`${inputClass} mb-[18px]`}
