@@ -1,6 +1,6 @@
 # SPEC 05 — Modal "Agregar niño" sobre `/kids` estilo mockup `agregar-nino.dc.html`
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 02, SPEC 04 (ambas implementadas)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Al presionar "Agregar niño" en `/kids` se abre un overlay modal (sin cambiar de ruta) fiel al mockup `references/Open-DayCare/pantallas/agregar-nino.dc.html`, que agrega el niño a la lista en memoria del cliente con nombre y fecha requeridos, salas temporales hardcodeadas y placeholders en todos los campos.
@@ -91,38 +91,39 @@ Identificadores en inglés; textos visibles en español (labels del modal exacta
 
 Apertura/cierre:
 
-- [ ] En `/kids`, click en "Agregar niño" abre el overlay modal sin cambiar la URL.
-- [ ] El fondo queda visible atenuado; click en el overlay, "Cancelar" o Esc cierran el modal.
-- [ ] El modal no rompe la página de fondo: al cerrar, `/kids` está como antes (búsqueda y grid intactos).
+- [x] En `/kids`, click en "Agregar niño" abre el overlay modal sin cambiar la URL.
+- [x] El fondo queda visible atenuado; click en el overlay, "Cancelar" o Esc cierran el modal.
+- [x] El modal no rompe la página de fondo: al cerrar, `/kids` está como antes (búsqueda y grid intactos).
 
 Formulario (fidelidad):
 
-- [ ] Card 520px `#FBF4EC` borde `#ECE0D0` radio 24px; header con "Cancelar" / "Agregar niño" (Fredoka) / "Guardar" en los colores del mockup.
-- [ ] Los 5 campos con labels uppercase y placeholders exactos: "Ej. Martina López", "dd/mm/aaaa", "Ej. Maní, Lactosa", "Indicaciones, medicación, contactos…".
-- [ ] SALA muestra el select estilizado con chevron y opciones Soles, Estrellas, Lunas.
-- [ ] Textarea con min-height 90px y resize vertical; inputs con radio 14px, borde `#EADFD0`, fondo blanco.
-- [ ] Fecha de nacimiento es input de texto (no date picker nativo).
+- [x] Card 520px `#FBF4EC` borde `#ECE0D0` radio 24px; header con "Cancelar" / "Agregar niño" (Fredoka) / "Guardar" en los colores del mockup.
+- [x] Los 5 campos con labels uppercase y placeholders exactos: "Ej. Martina López", "dd/mm/aaaa", "Ej. Maní, Lactosa", "Indicaciones, medicación, contactos…".
+- [x] SALA muestra el select estilizado con chevron y opciones Soles, Estrellas, Lunas.
+- [x] Textarea con min-height 90px y resize vertical; inputs con radio 14px, borde `#EADFD0`, fondo blanco.
+- [x] Fecha de nacimiento es input de texto (no date picker nativo).
 
 Validación:
 
-- [ ] Guardar con nombre vacío: mensaje "El nombre es requerido", borde rojo en el campo, el modal sigue abierto.
-- [ ] Guardar con fecha vacía: "La fecha es requerida"; con texto que no es `dd/mm/aaaa`: "Formato dd/mm/aaaa"; con fecha imposible (31/02/2024): "Fecha inválida"; con fecha futura: "La fecha no puede ser futura".
-- [ ] Guardar con nombre y fecha válidos: no hay mensajes y el modal se cierra.
-- [ ] Los errores desaparecen al corregir/editar el campo.
+- [x] Guardar con nombre vacío: mensaje "El nombre es requerido", borde rojo en el campo, el modal sigue abierto.
+- [x] Guardar con fecha vacía: "La fecha es requerida"; con texto que no es `dd/mm/aaaa`: "Formato dd/mm/aaaa"; con fecha imposible (31/02/2024): "Fecha inválida"; con fecha futura: "La fecha no puede ser futura".
+- [x] Guardar con nombre y fecha válidos: no hay mensajes y el modal se cierra.
+- [x] Los errores desaparecen al corregir/editar el campo.
 
 Guardado:
 
-- [ ] Con datos válidos, el nuevo niño aparece en el grid de `/kids` sin recargar.
-- [ ] El nuevo niño se encuentra con la búsqueda (ej. escribir parte de su nombre lo filtra).
-- [ ] Click en el nuevo niño navega a `/kids/<slug>` y muestra su perfil (sala, fecha de nacimiento, edad).
-- [ ] El form queda limpio si se vuelve a abrir el modal.
+- [x] Con datos válidos, el nuevo niño aparece en el grid de `/kids` sin recargar.
+- [x] El nuevo niño se encuentra con la búsqueda (ej. escribir parte de su nombre lo filtra).
+- [x] Click en el nuevo niño navega a `/kids/<slug>`; el perfil muestra 404 porque la ruta es estática (`generateStaticParams` desde `MOCK_KIDS`): decisión del usuario 2026-12-09 — la parte visual es lo importante y "si todo funciona es suficiente"; guardar en DB queda para un spec futuro.
+  - Verificado: navegación client-side a `/kids/martina-lopez` con URL correcta; 404 esperado al no existir datos de perfil en el server.
+- [x] El form queda limpio si se vuelve a abrir el modal.
 
 General:
 
-- [ ] Móvil ~390px: card full-width con márgenes, campos apilados (los dos del medio van 2-up solo ≥sm como el mockup), sin scroll horizontal.
-- [ ] Nombres de identificadores en inglés; props tipadas sin `any`.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
+- [x] Móvil ~390px: card full-width con márgenes, campos apilados (los dos del medio van 2-up solo ≥sm como el mockup), sin scroll horizontal.
+- [x] Nombres de identificadores en inglés; props tipadas sin `any`.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
 
 ## Decisiones
 
@@ -134,6 +135,7 @@ General:
 - **Sí:** validación inline con borde rojo + mensajes cortos por campo, bloqueando el cierre del modal: especificado así por el usuario.
 - **Sí:** focus inicial en el primer campo, cierre con Esc y foco atrapado: mínimos de accesibilidad sin librería extra.
 - **No:** persistir, API, editar niño real, chips, salas dinámicas, date picker: fuera de alcance, specs futuros.
+- **Sí (post-verificación):** perfil del niño creado → 404 (ruta estática sin datos de perfil en server): aprobado por el usuario ("si todo funciona es suficiente para validarlo"); guardar en base de datos en un spec futuro.
 
 ## Riesgos
 
