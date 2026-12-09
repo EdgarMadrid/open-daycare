@@ -28,6 +28,9 @@ export interface MockKid {
   parents: MockParent[];
 }
 
+// Salas temporales (hardcodeadas para el modal "Agregar niño"); CRUD de salas en un spec futuro.
+export const ROOMS = ["Soles", "Estrellas", "Lunas"] as const;
+
 export const MOCK_KIDS: MockKid[] = [
   {
     id: "mateo-fernandez",
