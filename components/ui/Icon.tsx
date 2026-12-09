@@ -18,6 +18,7 @@ export type IconName =
   | "chevron-right"
   | "chevron-left"
   | "alert-triangle"
+  | "chevron-down"
   | "check";
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
@@ -88,6 +89,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M12 9v4M12 17h.01" />
     </>
   ),
+  "chevron-down": <path d="m6 9 6 6 6-6" />,
   check: <polyline points="20 6 9 17 4 12" />,
 };
 
