@@ -31,6 +31,98 @@ export interface MockKid {
 // Salas temporales (hardcodeadas para el modal "Agregar niño"); CRUD de salas en un spec futuro.
 export const ROOMS = ["Soles", "Estrellas", "Lunas"] as const;
 
+// Paleta de avatares: mismos colores ya usados en MOCK_KIDS, rotando.
+const AVATAR_PALETTE: Array<[string, string]> = [
+  ["#A9D9E8", "#1F7A93"],
+  ["#F4B8CC", "#C44A7A"],
+  ["#B9DEC4", "#3E8B62"],
+  ["#F4DC8E", "#9A7B1E"],
+  ["#C9B6E8", "#7B5FC0"],
+  ["#A9C7E8", "#1F7A93"],
+];
+
+const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+export interface NewKidInput {
+  fullName: string;
+  birthDate: string; // "dd/mm/aaaa" (ya validado por el modal)
+  room: string;
+  allergies: string;
+  medicalNotes: string;
+}
+
+function slugifyName(fullName: string): string {
+  return fullName
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+}
+
+function formatBirthDate(birthDate: string): string {
+  const [day, month, year] = birthDate.trim().split("/").map(Number);
+  return `${day} ${MONTHS_ES[month - 1]} ${year}`;
+}
+
+function ageFromBirthDate(birthDate: string): number {
+  const [day, month, year] = birthDate.trim().split("/").map(Number);
+  const birth = new Date(year, month - 1, day);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const beforeBirthday =
+    today.getMonth() < birth.getMonth() ||
+    (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
+  if (beforeBirthday) age -= 1;
+  return age;
+}
+
+// Mapea los datos del modal "Agregar niño" a un MockKid del grid (patrón de SPEC 02).
+export function buildMockKid(input: NewKidInput, existingKids: MockKid[]): MockKid {
+  const baseSlug = slugifyName(input.fullName);
+  const taken = new Set(existingKids.map((kid) => kid.id));
+  let id = baseSlug;
+  let counter = 2;
+  while (taken.has(id)) {
+    id = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+
+  const firstName = input.fullName.trim().split(/\s+/)[0];
+  const [color, textColor] =
+    AVATAR_PALETTE[existingKids.length % AVATAR_PALETTE.length];
+  const age = ageFromBirthDate(input.birthDate);
+  const firstAllergy = input.allergies.trim().split(",")[0].trim();
+
+  const notes = [input.allergies.trim(), input.medicalNotes.trim()]
+    .filter(Boolean)
+    .join(" ");
+
+  const now = new Date();
+  const admission = `${MONTHS_ES[now.getMonth()]} ${now.getFullYear()}`;
+
+  return {
+    id,
+    firstName,
+    fullName: input.fullName.trim(),
+    initials: firstName.charAt(0),
+    avatarColor: color,
+    avatarTextColor: textColor,
+    age,
+    ageLabel: `${age} ${age === 1 ? "año" : "años"}`,
+    room: input.room,
+    linkedParentsLabel: "sin padres vinculados",
+    tag: firstAllergy
+      ? { type: "allergy", label: firstAllergy.toUpperCase() }
+      : undefined,
+    allergiesNote: notes || undefined,
+    birthDate: formatBirthDate(input.birthDate),
+    admission,
+    parents: [],
+  };
+}
+
 export const MOCK_KIDS: MockKid[] = [
   {
     id: "mateo-fernandez",

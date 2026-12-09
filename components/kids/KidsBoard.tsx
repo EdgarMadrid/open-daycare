@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { MockKid } from "@/data/mock-kids";
+import { buildMockKid } from "@/data/mock-kids";
 import { KidsPageHeader } from "./KidsPageHeader";
 import { KidsBrowser } from "./KidsBrowser";
 import { AddKidModal } from "./AddKidModal";
@@ -18,7 +19,14 @@ export function KidsBoard({ kids: initialKids }: KidsBoardProps) {
     <>
       <KidsPageHeader onAddKid={() => setModalOpen(true)} />
       <KidsBrowser kids={kids} />
-      <AddKidModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <AddKidModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSaved={(input) => {
+          setKids((prev) => [...prev, buildMockKid(input, prev)]);
+          setModalOpen(false);
+        }}
+      />
     </>
   );
 }

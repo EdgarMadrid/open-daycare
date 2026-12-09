@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { ROOMS } from "@/data/mock-kids";
+import { ROOMS, type NewKidInput } from "@/data/mock-kids";
 
 interface AddKidModalProps {
   open: boolean;
   onClose: () => void;
+  onSaved: (input: NewKidInput) => void;
 }
 
 const inputClass =
@@ -64,7 +65,7 @@ function validateBirthDate(value: string): string | undefined {
   return undefined;
 }
 
-export function AddKidModal({ open, onClose }: AddKidModalProps) {
+export function AddKidModal({ open, onClose, onSaved }: AddKidModalProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -97,7 +98,8 @@ export function AddKidModal({ open, onClose }: AddKidModalProps) {
     };
     setErrors(nextErrors);
     if (nextErrors.fullName || nextErrors.birthDate) return;
-    // Guardado real en el Paso 5.
+    onSaved(form);
+    close();
   };
 
   if (!open) return null;
