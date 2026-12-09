@@ -1,6 +1,6 @@
 # SPEC 04 — Escalado a pantallas grandes (≥1440px): contenedor con max-width y márgenes laterales
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03 (todas implementadas)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Hacer que todas las pantallas ya implementadas (`/`, `/kids`, `/kids/[id]`, `/auth/login`, `/auth/activate-account`) escale a resoluciones grandes: hasta 1280px el contenido se comporta como hoy, y a partir de 1440px el contenido se limita con un max-width y se centra, quedando espacio a los lados.
@@ -41,23 +41,33 @@ Este spec no introduce nuevas estructuras de datos. Es solo presentación.
 
 Rutas con AppShell (`/`, `/kids`, `/kids/[id]`):
 
-- [ ] A 1280px: el render es idéntico al actual (sin cambios visuales).
-- [ ] A 1440px: el contenido queda limitado a 1440px de ancho y centrado dentro del espacio restante junto a la sidebar.
-- [ ] A 1920px y 2560px: aparecen bandas laterales de espacio vacío; el contenido nunca supera 1440px.
-- [ ] La sidebar conserva su ancho fijo en 1440 / 1920 / 2560px.
-- [ ] Tipografía, cards y grids no cambian de tamaño ni de columnas a ≥1440px.
-- [ ] Sin scroll horizontal en ninguna resolución probada.
-- [ ] Móvil ~390px: sin regresiones (topbar + drawer siguen funcionando).
+- [x] A 1280px: el render es idéntico al actual (sin cambios visuales).
+- [x] A 1440px: el contenido queda limitado a 1440px de ancho y centrado dentro del espacio restante junto a la sidebar.
+  - Verificado 2026-12-09: `max-width` computado del contenedor = `1440px` con `mx-auto`. Nota: a 1440px exactos el área junto a la sidebar es 1192px (1440−248), por lo que el tope aún no recorta y no hay bandas visibles; el tope se vuelve visible desde ~1688px de viewport (a 1920/2560 el contenedor mide exactamente 1440px y los márgenes laterales son simétricos).
+- [x] A 1920px y 2560px: aparecen bandas laterales de espacio vacío; el contenido nunca supera 1440px.
+  - Verificado: contenedor = 1440px en las tres rutas a 1920 y 2560; márgenes `/kids` y `/kids/[id]` perfectamente simétricos (116/116 a 1920, 436/436 a 2560). En `/` son 111/121: los 10px extra a la derecha son el gutter del scrollbar vertical preexistente de `main` (`md:overflow-y-auto`, anterior a este spec), no del contenedor nuevo; el contenido sigue centrado dentro del área útil.
+- [x] La sidebar conserva su ancho fijo en 1440 / 1920 / 2560px.
+  - Verificado: `aside` mide exactamente 248px (`w-[248px] flex-none`, `components/layout/Sidebar.tsx:28`) en todas las resoluciones.
+- [x] Tipografía, cards y grids no cambian de tamaño ni de columnas a ≥1440px.
+  - Verificado: contenedores internos constantes (760/880/820px) de 1280 a 2560px; no existe ninguna clase `xl:`/`2xl:` en el codebase, así que nada cambia por encima de `md:`.
+- [x] Sin scroll horizontal en ninguna resolución probada.
+  - Verificado: `scrollWidth ≤ innerWidth` en las 15 combinaciones ruta×resolución medidas (3 rutas AppShell × 1440/1920/2560/1280, login × 3, activate × 2, móvil 390 × 3).
+- [x] Móvil ~390px: sin regresiones (topbar + drawer siguen funcionando).
+  - Verificado a 390×844 en `/` y `/kids`: topbar y botón menú visibles, sidebar oculta, drawer abre (overlay + panel), cierra por click en overlay y cierra + navega al tocar "Niños" (URL → `/kids`).
 
 Auth:
 
-- [ ] `/auth/login` a 1440px y 1920px: los dos paneles se reparten el ancho extra sin deformarse; titular sigue en 2 líneas; formulario legible (si se aplicó max-width interno, centrado).
-- [ ] `/auth/activate-account` a 1440px+ sigue centrado con max-width 440px.
+- [x] `/auth/login` a 1440px y 1920px: los dos paneles se reparten el ancho extra sin deformarse; titular sigue en 2 líneas; formulario legible (si se aplicó max-width interno, centrado).
+  - Verificado: paneles 738/702px a 1440 y 983/937px a 1920 (proporción `1.05fr/1fr` se mantiene, ambos absorben el extra); titular 42px con altura 94px = exactamente 2 líneas (47.04px de line-height); `LoginForm` mantiene 392px de ancho (su `max-w-[392px]`, `components/auth/LoginForm.tsx:16`) — no hizo falta max-width interno adicional. Sin scroll horizontal también a 2560px (paneles 1311/1249px).
+- [x] `/auth/activate-account` a 1440px+ sigue centrado con max-width 440px.
+  - Verificado: caja de 440px con márgenes idénticos a ambos lados (500/500 a 1440, 740/740 a 1920); sin scroll horizontal.
 
 General:
 
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] Verificación Playwright a 1440 / 1920 / 2560 / 1280 / 390px con screenshots en `.playwright-mcp/`.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+  - Verificado 2026-12-09: `pnpm run lint` → exit 0; `npx tsc --noEmit` → exit 0.
+- [x] Verificación Playwright a 1440 / 1920 / 2560 / 1280 / 390px con screenshots en `.playwright-mcp/`.
+  - Verificado: 23 screenshots `spec04-verif-*` en `.playwright-mcp/` (rutas AppShell × 4 anchos, login × 3, activate × 2, móvil × 5 incl. drawer abierto y post-navegación).
 
 ## Decisiones
 
