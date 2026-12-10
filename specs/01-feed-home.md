@@ -1,6 +1,6 @@
 # SPEC 01 — Home `/` con el feed estilo mockup `feed.dc.html`
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** ninguna
 > **Fecha:** 2026-12-06
 > **Objetivo:** Implementar la plantilla `references/Open-DayCare/pantallas/feed.dc.html` como la ruta `/`, con fidelidad pixel-level al mockup en desktop y versión responsive (topbar + drawer) en móvil, con datos ficticios, componentes finamente descompuestos para máxima reutilización, y sin autenticación ni base de datos.

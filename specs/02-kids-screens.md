@@ -1,6 +1,6 @@
 # SPEC 02 — Pantallas de Niños: `/kids` y `/kids/[id]` estilo mockups `ninos.dc.html` + `perfil-nino.dc.html`
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-07
 > **Verificado:** 21/21 criterios ✅ (segunda pasada post-fixes)
