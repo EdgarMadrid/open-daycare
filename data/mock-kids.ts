@@ -10,6 +10,14 @@ export interface MockParent {
   note: string;
 }
 
+// Datos del modal "Vincular padre" (SPEC 06): se mapean a MockParent.
+export interface NewParentInput {
+  name: string;
+  email: string; // validado por el modal; no se guarda en MockParent (no existe campo)
+  relation: "Mamá" | "Papá" | "Tutor/a";
+  invitationCode: string; // 5 chars A-Z0-9, generado al abrir el modal
+}
+
 export interface MockKid {
   id: string; // slug de URL
   firstName: string;
@@ -120,6 +128,29 @@ export function buildMockKid(input: NewKidInput, existingKids: MockKid[]): MockK
     birthDate: formatBirthDate(input.birthDate),
     admission,
     parents: [],
+  };
+}
+
+// Mapea los datos del modal "Vincular padre" a un MockParent (patrón de SPEC 05).
+export function buildMockParent(input: NewParentInput, existingParents: MockParent[]): MockParent {
+  const baseSlug = slugifyName(input.name);
+  const taken = new Set(existingParents.map((parent) => parent.id));
+  let id = baseSlug;
+  let counter = 2;
+  while (taken.has(id)) {
+    id = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+  const firstName = input.name.trim().split(/\s+/)[0];
+  const [color] = AVATAR_PALETTE[existingParents.length % AVATAR_PALETTE.length];
+  return {
+    id,
+    name: input.name.trim(),
+    relation: input.relation,
+    initials: firstName.charAt(0),
+    avatarColor: color,
+    status: "pending",
+    note: `invitación enviada (${input.invitationCode})`,
   };
 }
 
