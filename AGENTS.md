@@ -39,8 +39,8 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## Commands
 
-- Dev: `npm run dev` · Build: `npm run build` · Lint only: `npm run lint` (there is no test suite, no typecheck script — verify types with `npx tsc --noEmit`).
-- Both `package-lock.json` and `pnpm-lock.yaml` exist. Use whichever is already set up; do not switch package managers or regenerate the other lockfile.
+- Dev: `pnpm run dev` · Build: `pnpm run build` · Lint only: `pnpm run lint` (there is no test suite, no typecheck script — verify types with `npx tsc --noEmit`).
+- Nunca uses npm, siempre pnpm. Both `package-lock.json` and `pnpm-lock.yaml` exist; use pnpm, do not switch package managers or regenerate the other lockfile.
 
 ## Stack quirks
 
@@ -49,8 +49,14 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## Repo layout
 
-- `references/Open-DayCare/` — static design mockups (`pantallas/*.dc.html` + screenshots) of the planned daycare app UI. Reference only; nothing imports them. The live app is still the scaffold (`app/page.tsx`, `app/layout.tsx`).
-- `.agents/skills/` — repo-local skills (`spec`, `spec-impl`) for spec-driven feature work; specs are meant to land in `specs/`.
+- `app/` — live app (App Router). Routes: `page.tsx` (feed home), `kids/` (+ `kids/[id]`), `auth/login`, `auth/activate-account`.
+- `components/` — UI por dominio: `feed/`, `kids/`, `auth/`, `layout/` (AppShell, Sidebar, Topbar), `ui/` (primitivas compartidas: Avatar, Badge, Chip, Icon, etc.).
+- `data/` — mocks en memoria (`mock-kids.ts`, `mock-posts.ts`, `mock-invites.ts`). La app aún no consume Supabase; datos reales vendrán después.
+- `specs/` — specs 01–07 (feed-home, kids-screens, auth-screens, large-screen-scaling, add-kid-modal, vincular-padre-modal, crear-publicacion-modal). **Todas implementadas** (acceptance criteria marcados `- [x]`); nuevos specs se agregan aquí como `NN-slug.md`.
+- `references/Open-DayCare/` — static design mockups (`pantallas/*.dc.html` + screenshots) of the daycare app UI. Reference only; nothing imports them.
+- `.agents/skills/` — repo-local skills: `spec`, `spec-impl` (spec-driven feature work) y `supabase`, `supabase-postgres-best-practices` (para tareas de base de datos).
+- `opencode.json` → `references.docs` apunta a `../07-DB-Schema/opendaycare-database-schema.md`: schema de BD de referencia (tablas/columnas), aún no implementado en la base de datos.
+- `.env.template` — variables Supabase esperadas (URL, credenciales DB). Crear `.env` a partir de él cuando se conecte Supabase.
 
 ## Playwright MCP
 
@@ -77,7 +83,3 @@ Qué hace:
 ## Reglas de codigo
 
 - Usar codigo limpio, nombre, funciones, varibles, etc en ingles.
-
-## dev server
-
-- nunca uses npm, siempre usa pnpm.
