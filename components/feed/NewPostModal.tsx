@@ -6,22 +6,22 @@ import { Icon } from "@/components/ui/Icon";
 import { MOCK_KIDS } from "@/data/mock-kids";
 import type { NewPostInput, PostType } from "@/data/mock-posts";
 
-// Pills de TIPO: colores exactos del mockup crear-publicacion.dc.html.
+// Pills de TIPO: colores base exactos del mockup crear-publicacion.dc.html;
+// estado activo = variante sólida (bg = dot, texto blanco) + borde #3F362E.
 const POST_TYPE_OPTIONS: Array<{
   type: PostType;
   label: string;
+  baseBg: string;
+  baseText: string;
   activeBg: string;
-  activeText: string;
-  inactiveBg: string;
-  inactiveText: string;
 }> = [
-  { type: "meal", label: "Comida", activeBg: "#9A7B1E", activeText: "#FFFFFF", inactiveBg: "#F7E7A6", inactiveText: "#9A7B1E" },
-  { type: "nap", label: "Siesta", activeBg: "#7B5FC0", activeText: "#FFFFFF", inactiveBg: "#E7DCF6", inactiveText: "#7B5FC0" },
-  { type: "activity", label: "Actividad", activeBg: "#2E89A6", activeText: "#FFFFFF", inactiveBg: "#C7E7F1", inactiveText: "#2E89A6" },
-  { type: "achievement", label: "Logro", activeBg: "#3E9B6C", activeText: "#FFFFFF", inactiveBg: "#CFEBD8", inactiveText: "#3E9B6C" },
-  { type: "mood", label: "Ánimo", activeBg: "#C56486", activeText: "#FFFFFF", inactiveBg: "#F9D2DE", inactiveText: "#C56486" },
-  { type: "photo", label: "Foto", activeBg: "#D9684A", activeText: "#FFFFFF", inactiveBg: "#FBD8CC", inactiveText: "#D9684A" },
-  { type: "announcement", label: "Anuncio", activeBg: "#4E72C8", activeText: "#FFFFFF", inactiveBg: "#CCD8F4", inactiveText: "#4E72C8" },
+  { type: "meal", label: "Comida", baseBg: "#F7E7A6", baseText: "#9A7B1E", activeBg: "#9A7B1E" },
+  { type: "nap", label: "Siesta", baseBg: "#E7DCF6", baseText: "#7B5FC0", activeBg: "#7B5FC0" },
+  { type: "activity", label: "Actividad", baseBg: "#2E89A6", baseText: "#FFFFFF", activeBg: "#2E89A6" },
+  { type: "achievement", label: "Logro", baseBg: "#CFEBD8", baseText: "#3E9B6C", activeBg: "#3E9B6C" },
+  { type: "mood", label: "Ánimo", baseBg: "#F9D2DE", baseText: "#C56486", activeBg: "#C56486" },
+  { type: "photo", label: "Foto", baseBg: "#FBD8CC", baseText: "#D9684A", activeBg: "#D9684A" },
+  { type: "announcement", label: "Anuncio", baseBg: "#CCD8F4", baseText: "#4E72C8", activeBg: "#4E72C8" },
 ];
 
 const MAX_PHOTOS = 4;
@@ -173,10 +173,12 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
                   key={option.type}
                   type="button"
                   onClick={() => setType(option.type)}
-                  className="rounded-full px-4 py-2 text-[13.5px] font-extrabold"
+                  className={`rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-extrabold ${
+                    active ? "border-[#3F362E]" : "border-transparent"
+                  }`}
                   style={{
-                    background: active ? option.activeBg : option.inactiveBg,
-                    color: active ? option.activeText : option.inactiveText,
+                    background: active ? option.activeBg : option.baseBg,
+                    color: active ? "#FFFFFF" : option.baseText,
                   }}
                 >
                   {option.label}

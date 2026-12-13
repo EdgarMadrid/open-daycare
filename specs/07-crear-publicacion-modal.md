@@ -1,6 +1,6 @@
 # SPEC 07 — Modal "Nueva publicación" global, estilo mockup `crear-publicacion.dc.html`
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 01, SPEC 02 (ambas implementadas; patrón de modal de SPEC 05/06)
 > **Fecha:** 2026-12-13
 > **Objetivo:** Al presionar "Nueva publicación" (sidebar) o "Compartí un momento…" (ComposeBox) se abre un overlay modal global fiel al mockup `references/Open-DayCare/pantallas/crear-publicacion.dc.html`, que con destinatarios, tipo y descripción agrega un post al tope del feed en memoria del cliente.
@@ -120,42 +120,42 @@ Sin persistencia: memoria del cliente. Identificadores en inglés; textos visibl
 
 Apertura/cierre:
 
-- [ ] Click en "Nueva publicación" (sidebar) abre el overlay modal sin cambiar la URL, desde `/` y desde `/kids/[id]`.
-- [ ] Click en "Compartí un momento…" (ComposeBox) también abre el modal.
-- [ ] El fondo queda visible atenuado; click en el overlay, "Cancelar" o Esc cierran el modal.
-- [ ] Al cerrar y reabrir, el form está limpio (PARA vacío, "Comida" activa, textarea vacío, 0 fotos).
+- [x] Click en "Nueva publicación" (sidebar) abre el overlay modal sin cambiar la URL, desde `/` y desde `/kids/[id]`.
+- [x] Click en "Compartí un momento…" (ComposeBox) también abre el modal.
+- [x] El fondo queda visible atenuado; click en el overlay, "Cancelar" o Esc cierran el modal.
+- [x] Al cerrar y reabrir, el form está limpio (PARA vacío, "Comida" activa, textarea vacío, 0 fotos).
 
 Formulario (fidelidad):
 
-- [ ] Card max-width 580px, fondo `#FBF4EC`, borde `#ECE0D0`, radio 24px; header con "Cancelar" / "Nueva publicación" (Fredoka) / "Publicar" separados por borde inferior `#ECE0D0`.
-- [ ] Labels uppercase 12px 800 `#94887B` tracking `.7px` exactos: "PARA", "TIPO", "DESCRIPCIÓN", "FOTOS".
-- [ ] PARA: pills de los 8 niños de `MOCK_KIDS` con avatar circular 26px, iniciales y colores reales; activa `#3F362E`/blanco, inactiva `#ECE0D0`/`#FFFDF9`/`#6E6359`; "Toda la sala" sin avatar.
-- [ ] Multi-selección: se pueden activar varios niños a la vez; "Toda la sala" es excluyente (la activar deselecciona niños; tocar un niño la desactiva).
-- [ ] TIPO: 7 pills con colores exactos del mockup; "Comida" preseleccionada; una sola activa a la vez.
-- [ ] Textarea con placeholder "Contá cómo le fue hoy…", min-height 120px, radio 14px, borde `#EADFD0`, fondo blanco.
-- [ ] FOTOS: tile "Agregar" dashed 96px; cada click agrega un tile placeholder sólido hasta un máximo de 4; sin selector de archivos.
+- [x] Card max-width 580px, fondo `#FBF4EC`, borde `#ECE0D0`, radio 24px; header con "Cancelar" / "Nueva publicación" (Fredoka) / "Publicar" separados por borde inferior `#ECE0D0`.
+- [x] Labels uppercase 12px 800 `#94887B` tracking `.7px` exactos: "PARA", "TIPO", "DESCRIPCIÓN", "FOTOS".
+- [x] PARA: pills de los 8 niños de `MOCK_KIDS` con avatar circular 26px, iniciales y colores reales; activa `#3F362E`/blanco, inactiva `#ECE0D0`/`#FFFDF9`/`#6E6359`; "Toda la sala" sin avatar.
+- [x] Multi-selección: se pueden activar varios niños a la vez; "Toda la sala" es excluyente (la activar deselecciona niños; tocar un niño la desactiva).
+- [x] TIPO: 7 pills con colores exactos del mockup; "Comida" preseleccionada; una sola activa a la vez.
+- [x] Textarea con placeholder "Contá cómo le fue hoy…", min-height 120px, radio 14px, borde `#EADFD0`, fondo blanco.
+- [x] FOTOS: tile "Agregar" dashed 96px; cada click agrega un tile placeholder sólido hasta un máximo de 4; sin selector de archivos.
 
 Validación:
 
-- [ ] Publicar sin destinatario: "Elegí al menos un destinatario", borde rojo en la sección PARA, el modal sigue abierto.
-- [ ] Publicar con descripción vacía: "La descripción es requerido", borde rojo en el textarea, el modal sigue abierto.
-- [ ] Los errores desaparecen al corregir/editar el campo o sección.
+- [x] Publicar sin destinatario: "Elegí al menos un destinatario", borde rojo en la sección PARA, el modal sigue abierto.
+- [x] Publicar con descripción vacía: "La descripción es requerido", borde rojo en el textarea, el modal sigue abierto.
+- [x] Los errores desaparecen al corregir/editar el campo o sección.
 
 Envío:
 
-- [ ] Con datos válidos, el post nuevo aparece al tope del feed sin recargar la página.
-- [ ] El post muestra hora actual (`HH:MM`), "publicado por vos", chip del tipo elegido (label y color de `POST_TYPE_STYLES`), el texto y los contadores 0/0.
-- [ ] Si 1 niño: audience "familia de {nombre}" y avatar con los colores del primer niño; si varios: "familias de {nombres}"; si "Toda la sala": audience "toda la sala Soles", avatar "C" `#F2937A`.
-- [ ] Si se agregaron fotos: el post muestra el placeholder punteado con etiqueta "Foto · …"; si no, no muestra placeholder.
-- [ ] Se pueden publicar varios posts seguidos y todos se listan (hasta recargar, que los descarta: memoria).
+- [x] Con datos válidos, el post nuevo aparece al tope del feed sin recargar la página.
+- [x] El post muestra hora actual (`HH:MM`), "publicado por vos", chip del tipo elegido (label y color de `POST_TYPE_STYLES`), el texto y los contadores 0/0.
+- [x] Si 1 niño: audience "familia de {nombre}" y avatar con los colores del primer niño; si varios: "familias de {nombres}"; si "Toda la sala": audience "toda la sala Soles", avatar "C" `#F2937A`.
+- [x] Si se agregaron fotos: el post muestra el placeholder punteado con etiqueta "Foto · …"; si no, no muestra placeholder.
+- [x] Se pueden publicar varios posts seguidos y todos se listan (hasta recargar, que los descarta: memoria).
 
 General:
 
-- [ ] Móvil ~390px: card full-width con márgenes, pills de PARA envuelven en varias filas, sin scroll horizontal.
-- [ ] Los 3 posts originales de `MOCK_POSTS` se ven exactamente igual que antes del cambio (regresión visual del feed).
-- [ ] Nombres de identificadores en inglés; props tipadas sin `any`.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
+- [x] Móvil ~390px: card full-width con márgenes, pills de PARA envuelven en varias filas, sin scroll horizontal.
+- [x] Los 3 posts originales de `MOCK_POSTS` se ven exactamente igual que antes del cambio (regresión visual del feed).
+- [x] Nombres de identificadores en inglés; props tipadas sin `any`.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
 
 ## Decisiones
 
@@ -169,6 +169,15 @@ General:
 - **Sí:** el listado del feed se extrae a `FeedList` ("use client") para poder insertar el post nuevo: `page.tsx` queda server y el cambio es mínimo.
 - **No:** ruta `/crear-publicacion` como página: el link desaparece a favor del modal (como `/vincular-padre`); crear la página va en otro spec si hace falta.
 - **No:** persistencia, subida real de fotos, edición de posts con este modal: fuera de alcance.
+
+### Registro de verificación (2026-12-13)
+
+Verificado con Playwright contra `crear-publicacion.dc.html` servido localmente (desktop 1280×800 y móvil 390×844). Screenshots: `spec07-app-modal-1280.png`, `spec07-mockup-modal-1280.png`, `spec07-app-modal-v2-1280.png`, `spec07-app-modal-filled-1280.png`, `spec07-app-modal-390.png`.
+
+- Corrección de calibración: las pills de TIPO no usan un estilo "inactivo" inventado; cada pill conserva su color exacto del mockup (Actividad sólida `#2E89A6` con texto blanco, las demás claras con texto de color) y el estado activo es la variante sólida (bg = dot, texto blanco) + borde `#3F362E`.
+- Flujo verificado en navegador: validación (mensajes "Elegí al menos un destinatario" / "La descripción es requerido"), publicación con 2 niños + 1 foto (post al tope: `12:33 · publicado por vos`, chip LOGRO, "Para: familias de Mateo, Sofía", placeholder "Foto · …", 0/0), publicación "Toda la sala" ("Para: toda la sala Soles"), cierre con Esc y reapertura limpia, apertura desde `/kids` vía sidebar.
+- Sin scroll horizontal en móvil (scrollWidth = clientWidth = 380); modal por encima de topbar y drawer.
+- `npx tsc --noEmit` y `pnpm lint` sin errores ni warnings.
 
 ## Riesgos
 
