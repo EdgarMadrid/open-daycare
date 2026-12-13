@@ -1,9 +1,8 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { ComposeBox } from "@/components/feed/ComposeBox";
 import { FeedHeader } from "@/components/feed/FeedHeader";
-import { PostCard } from "@/components/feed/PostCard";
+import { FeedList } from "@/components/feed/FeedList";
 import { SectionSeparator } from "@/components/ui/SectionSeparator";
-import { MOCK_POSTS } from "@/data/mock-posts";
 
 export default function Home() {
   return (
@@ -16,11 +15,7 @@ export default function Home() {
         />
         <ComposeBox />
         <SectionSeparator label="PUBLICADO HOY" />
-        <div className="flex flex-col gap-4">
-          {MOCK_POSTS.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <FeedList />
       </div>
     </AppShell>
   );
