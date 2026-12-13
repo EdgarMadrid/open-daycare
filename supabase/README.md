@@ -5,3 +5,17 @@ This directory holds the local configuration for your Supabase project, along wi
 Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
+
+## Patrón de migraciones (OpenDayCare)
+
+Todo cambio de schema va por migración versionada — **nunca** editar el schema desde el dashboard.
+
+- **Migraciones:** `supabase/migrations/` con SQL numerado (`0001_create_daycares.sql`). La próxima: `supabase migration new <nombre>` (genera un archivo con timestamp) o crear manualmente con el siguiente número creciente. `supabase db push` las aplica en orden lexicográfico.
+- **Seed:** `supabase/seed.sql`, idempotente (`ON CONFLICT DO NOTHING`). Se aplica con `supabase db reset` (local) o `supabase db push --include-seed`.
+- **Aplicar al proyecto remoto:** `pnpm db:push` (requiere `supabase link` + credenciales vía `.env`, siguiendo `.env.template`). Alternativa usada en SPEC 08: `apply_migration` del MCP de Supabase, que registra la migración en el historial del proyecto.
+
+### Estado SPEC 08
+
+- `0001_create_daycares` aplicada al proyecto remoto vía MCP (version `20261213172051`): tabla `public.daycares` + RLS + política `daycares_read_authenticated`.
+- Seed de 5 guarderías aplicado al remoto y verificado (idempotente).
+- **Decisión:** no se usa base de datos local (sin Docker/WSL). Todo se aplica y verifica contra el proyecto remoto: migraciones con `apply_migration` del MCP de Supabase o `pnpm db:push` con `supabase link` + credenciales. Los scripts `db:push`/`db:reset` quedan en `package.json` para cuando exista entorno con Docker.
