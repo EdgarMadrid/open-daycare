@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { NewPostModal } from "@/components/feed/NewPostModal";
 
 interface NewPostContextValue {
   open: boolean;
@@ -30,22 +31,7 @@ export function NewPostProvider({ children }: NewPostProviderProps) {
   return (
     <NewPostContext.Provider value={{ open, openModal, closeModal }}>
       {children}
-      {open && <NewPostModalPlaceholder />}
+      {open && <NewPostModal onSubmit={closeModal} />}
     </NewPostContext.Provider>
-  );
-}
-
-// Placeholder: reemplazado por NewPostModal en el Paso 5.
-function NewPostModalPlaceholder() {
-  const { closeModal } = useNewPost();
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-6"
-      onClick={closeModal}
-    >
-      <div className="mt-10 w-full max-w-[580px] rounded-[24px] border border-[#ECE0D0] bg-[#FBF4EC] p-6">
-        modal placeholder
-      </div>
-    </div>
   );
 }
