@@ -1,11 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PostCard } from "@/components/feed/PostCard";
-import { MOCK_POSTS, type MockPost } from "@/data/mock-posts";
+import { useNewPost } from "@/components/feed/NewPostContext";
+import { MOCK_KIDS } from "@/data/mock-kids";
+import { MOCK_POSTS, buildMockPost, type MockPost, type NewPostInput } from "@/data/mock-posts";
+
+const KIDS_BY_ID: Record<string, (typeof MOCK_KIDS)[number]> = Object.fromEntries(
+  MOCK_KIDS.map((kid) => [kid.id, kid]),
+);
 
 export function FeedList() {
   const [posts, setPosts] = useState<MockPost[]>(MOCK_POSTS);
+  const { registerPublish } = useNewPost();
+
+  useEffect(
+    () =>
+      registerPublish((input: NewPostInput) => {
+        setPosts((prev) => [buildMockPost(input, KIDS_BY_ID), ...prev]);
+      }),
+    [registerPublish],
+  );
 
   return (
     <div className="flex flex-col gap-4">
