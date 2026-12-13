@@ -22,6 +22,30 @@ export const POST_TYPE_STYLES: Record<
     dot: "#4E72C8",
     text: "#4E72C8",
   },
+  meal: {
+    label: "COMIDA",
+    bg: "#F7E7A6",
+    dot: "#9A7B1E",
+    text: "#9A7B1E",
+  },
+  nap: {
+    label: "SIESTA",
+    bg: "#E7DCF6",
+    dot: "#7B5FC0",
+    text: "#7B5FC0",
+  },
+  mood: {
+    label: "ÁNIMO",
+    bg: "#F9D2DE",
+    dot: "#C56486",
+    text: "#C56486",
+  },
+  photo: {
+    label: "FOTO",
+    bg: "#FBD8CC",
+    dot: "#D9684A",
+    text: "#D9684A",
+  },
 };
 
 interface ChipProps {
