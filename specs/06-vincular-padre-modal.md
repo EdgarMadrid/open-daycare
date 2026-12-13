@@ -1,6 +1,6 @@
 # SPEC 06 — Modal "Vincular padre" sobre el perfil del niño, estilo mockup `vincular-padre.dc.html`
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 02, SPEC 05 (ambas implementadas)
 > **Fecha:** 2026-12-13
 > **Objetivo:** Al presionar "Vincular otro padre" en el perfil `/kids/[id]` se abre un overlay modal (sin cambiar de ruta) fiel al mockup `references/Open-DayCare/pantallas/vincular-padre.dc.html`, que con nombre, email y parentesco agrega un padre con estado PENDIENTE a la lista del niño en memoria del cliente, con código de invitación generado al abrir.
@@ -91,40 +91,40 @@ Identificadores en inglés; textos visibles en español (labels exactos del mock
 
 Apertura/cierre:
 
-- [ ] En `/kids/mateo-fernandez`, click en "Vincular otro padre" abre el overlay modal sin cambiar la URL.
-- [ ] El fondo queda visible atenuado; click en el overlay, la X o Esc cierran el modal.
-- [ ] Al cerrar, el perfil queda como antes (padres y panel intactos) y el form limpio si se reabre.
-- [ ] Cada apertura muestra un código de invitación nuevo (no siempre `7K4P9`).
+- [x] En `/kids/mateo-fernandez`, click en "Vincular otro padre" abre el overlay modal sin cambiar la URL.
+- [x] El fondo queda visible atenuado; click en el overlay, la X o Esc cierran el modal.
+- [x] Al cerrar, el perfil queda como antes (padres y panel intactos) y el form limpio si se reabre.
+- [x] Cada apertura muestra un código de invitación nuevo (no siempre `7K4P9`).
 
 Formulario (fidelidad):
 
-- [ ] Card 480px `#FBF4EC` borde `#ECE0D0` radio 24px; header "Vincular padre" (Fredoka) + subtítulo "a {nombre del niño}" + botón X 34px `#F0E6D8`.
-- [ ] Banner azul `#E3ECFB` con icono info y el texto del mockup (con el nombre del niño real).
-- [ ] Labels uppercase 12px 800 `#94887B` tracking `.7px` exactos: "NOMBRE DEL PADRE/MADRE", "EMAIL", "PARENTESCO", "CÓDIGO DE INVITACIÓN".
-- [ ] Placeholders exactos: "Ej. Diego Fernández", "correo@ejemplo.com".
-- [ ] Parentesco: 3 pills; "Mamá" activa por defecto (`#CCD8F4`/`#4E72C8`); al hacer click otra pill se activa y la anterior desactiva.
-- [ ] Caja de código: fondo `#FBF1D6`, borde dashed `#E6D08A`, código Fredoka 34px tracking 7px `#8A7234`, "Vence en 7 días".
-- [ ] Botón "Enviar invitación" con gradiente `#F4977E→#EE8164`, radio 14px, icono send y sombra del mockup.
+- [x] Card 480px `#FBF4EC` borde `#ECE0D0` radio 24px; header "Vincular padre" (Fredoka) + subtítulo "a {nombre del niño}" + botón X 34px `#F0E6D8`.
+- [x] Banner azul `#E3ECFB` con icono info y el texto del mockup (con el nombre del niño real).
+- [x] Labels uppercase 12px 800 `#94887B` tracking `.7px` exactos: "NOMBRE DEL PADRE/MADRE", "EMAIL", "PARENTESCO", "CÓDIGO DE INVITACIÓN".
+- [x] Placeholders exactos: "Ej. Diego Fernández", "correo@ejemplo.com".
+- [x] Parentesco: 3 pills; "Mamá" activa por defecto (`#CCD8F4`/`#4E72C8`); al hacer click otra pill se activa y la anterior desactiva.
+- [x] Caja de código: fondo `#FBF1D6`, borde dashed `#E6D08A`, código Fredoka 34px tracking 7px `#8A7234`, "Vence en 7 días".
+- [x] Botón "Enviar invitación" con gradiente `#F4977E→#EE8164`, radio 14px, icono send y sombra del mockup.
 
 Validación:
 
-- [ ] Enviar con nombre vacío: "El nombre es requerido", borde rojo, el modal sigue abierto.
-- [ ] Enviar con email vacío: "El email es requerido"; con texto sin `@` o sin dominio: "Formato de email inválido".
-- [ ] Guardar con nombre y email válidos: no hay mensajes y el modal se cierra.
-- [ ] Los errores desaparecen al corregir/editar el campo.
+- [x] Enviar con nombre vacío: "El nombre es requerido", borde rojo, el modal sigue abierto.
+- [x] Enviar con email vacío: "El email es requerido"; con texto sin `@` o sin dominio: "Formato de email inválido".
+- [x] Guardar con nombre y email válidos: no hay mensajes y el modal se cierra.
+- [x] Los errores desaparecen al corregir/editar el campo.
 
 Envío:
 
-- [ ] Con datos válidos, el nuevo padre aparece en el panel "PADRES VINCULADOS" con badge PENDIENTE sin recargar.
-- [ ] El nuevo padre muestra el parentesco elegido y su nota incluye el código de invitación generado.
-- [ ] Si se repite el flujo, se pueden agregar varios padres y todos se listan (hasta recargar la página, que los descarta: memoria).
+- [x] Con datos válidos, el nuevo padre aparece en el panel "PADRES VINCULADOS" con badge PENDIENTE sin recargar.
+- [x] El nuevo padre muestra el parentesco elegido y su nota incluye el código de invitación generado.
+- [x] Si se repite el flujo, se pueden agregar varios padres y todos se listan (hasta recargar la página, que los descarta: memoria).
 
 General:
 
-- [ ] Móvil ~390px: card full-width con márgenes, campos apilados (pills de parentesco siguen 3-up como el mockup), sin scroll horizontal.
-- [ ] Nombres de identificadores en inglés; props tipadas sin `any`.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
+- [x] Móvil ~390px: card full-width con márgenes, campos apilados (pills de parentesco siguen 3-up como el mockup), sin scroll horizontal.
+- [x] Nombres de identificadores en inglés; props tipadas sin `any`.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Fidelidad pixel-level vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
 
 ## Decisiones
 
