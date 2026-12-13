@@ -131,6 +131,29 @@ export function buildMockKid(input: NewKidInput, existingKids: MockKid[]): MockK
   };
 }
 
+// Mapea los datos del modal "Vincular padre" a un MockParent (patrón de SPEC 05).
+export function buildMockParent(input: NewParentInput, existingParents: MockParent[]): MockParent {
+  const baseSlug = slugifyName(input.name);
+  const taken = new Set(existingParents.map((parent) => parent.id));
+  let id = baseSlug;
+  let counter = 2;
+  while (taken.has(id)) {
+    id = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+  const firstName = input.name.trim().split(/\s+/)[0];
+  const [color] = AVATAR_PALETTE[existingParents.length % AVATAR_PALETTE.length];
+  return {
+    id,
+    name: input.name.trim(),
+    relation: input.relation,
+    initials: firstName.charAt(0),
+    avatarColor: color,
+    status: "pending",
+    note: `invitación enviada (${input.invitationCode})`,
+  };
+}
+
 export const MOCK_KIDS: MockKid[] = [
   {
     id: "mateo-fernandez",

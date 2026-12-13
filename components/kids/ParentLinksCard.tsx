@@ -1,20 +1,32 @@
+"use client";
+
+import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
-import type { MockKid } from "@/data/mock-kids";
+import { buildMockParent, type MockKid } from "@/data/mock-kids";
+import { LinkParentModal } from "@/components/kids/LinkParentModal";
 
 interface ParentLinksCardProps {
   kid: MockKid;
 }
 
 export function ParentLinksCard({ kid }: ParentLinksCardProps) {
+  const [parents, setParents] = useState(kid.parents);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const handleSubmit = (input: Parameters<typeof buildMockParent>[0]) => {
+    setParents((prev) => [...prev, buildMockParent(input, prev)]);
+    setModalOpen(false);
+  };
+
   return (
     <div className="rounded-2xl border border-[#ECE0D0] bg-[#FFFDF9] px-[18px] py-4">
       <div className="mb-[14px] text-[12.5px] font-extrabold tracking-[.8px] text-[#8A7C6D]">
         PADRES VINCULADOS
       </div>
       <div className="flex flex-col gap-[14px]">
-        {kid.parents.map((parent) => (
+        {parents.map((parent) => (
           <div key={parent.id} className="flex items-center gap-3">
             <Avatar initials={parent.initials} bg={parent.avatarColor} text="#FFFFFF" size={40} />
             <div className="min-w-0 flex-1">
@@ -32,15 +44,25 @@ export function ParentLinksCard({ kid }: ParentLinksCardProps) {
             </Badge>
           </div>
         ))}
-        <a href="/vincular-padre" className="flex items-center gap-3 pb-0 pt-2">
+        <button
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className="flex cursor-pointer items-center gap-3 border-none bg-transparent p-0 pb-0 pt-2 text-left"
+        >
           <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
             <Icon name="plus" size={18} strokeWidth={2.2} />
           </span>
           <span className="text-[14.5px] font-extrabold text-[#C5503A]">
             Vincular otro padre
           </span>
-        </a>
+        </button>
       </div>
+      <LinkParentModal
+        kidFullName={kid.fullName}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
