@@ -1,8 +1,11 @@
+"use client";
+
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { NavItem } from "@/components/ui/NavItem";
+import { useNewPost } from "@/components/feed/NewPostContext";
 
 export type NavActiveItem = "feed" | "kids" | "notices" | "account";
 
@@ -24,10 +27,17 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
+  const { openModal } = useNewPost();
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
-      <ActionButton href="/crear-publicacion" onClick={onNavigate} className="mb-[18px] w-full py-3">
+      <ActionButton
+        onClick={() => {
+          openModal();
+          onNavigate?.();
+        }}
+        className="mb-[18px] w-full py-3"
+      >
         <Icon name="plus" size={17} strokeWidth={2.4} />
         Nueva publicación
       </ActionButton>
