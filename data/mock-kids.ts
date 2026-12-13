@@ -10,6 +10,14 @@ export interface MockParent {
   note: string;
 }
 
+// Datos del modal "Vincular padre" (SPEC 06): se mapean a MockParent.
+export interface NewParentInput {
+  name: string;
+  email: string; // validado por el modal; no se guarda en MockParent (no existe campo)
+  relation: "Mamá" | "Papá" | "Tutor/a";
+  invitationCode: string; // 5 chars A-Z0-9, generado al abrir el modal
+}
+
 export interface MockKid {
   id: string; // slug de URL
   firstName: string;
