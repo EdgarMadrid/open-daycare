@@ -1,3 +1,5 @@
+import type { MockKid } from "@/data/mock-kids";
+
 export type PostType =
   | "achievement"
   | "activity"
@@ -21,6 +23,14 @@ export interface MockPost {
   photo?: string;
   hearts: number;
   comments: number;
+}
+
+export interface NewPostInput {
+  kidIds: string[]; // ids de MOCK_KIDS; [] si "Toda la sala"
+  wholeRoom: boolean; // true = pill "Toda la sala" activa
+  type: PostType; // preseleccionado "meal"
+  text: string; // descripción (trim)
+  photoCount: number; // tiles de foto agregados (0–4)
 }
 
 export const MOCK_POSTS: MockPost[] = [
@@ -68,3 +78,50 @@ export const MOCK_POSTS: MockPost[] = [
     comments: 0,
   },
 ];
+
+// Mapea los datos del modal "Nueva publicación" a un MockPost (patrón de SPEC 05/06).
+export function buildMockPost(
+  input: NewPostInput,
+  kidsById: Record<string, MockKid>,
+): MockPost {
+  const kids = input.kidIds
+    .map((id) => kidsById[id])
+    .filter((kid): kid is MockKid => Boolean(kid));
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const wholeRoom = input.wholeRoom || kids.length === 0;
+  const child = wholeRoom ? null : kids.map((kid) => kid.firstName).join(", ");
+  const [initials, avatarColor, avatarTextColor] = wholeRoom
+    ? ["C", "#F2937A", "#FFFFFF"]
+    : [kids[0].initials, kids[0].avatarColor, kids[0].avatarTextColor];
+
+  const audience = wholeRoom
+    ? "toda la sala Soles"
+    : kids.length === 1
+      ? `familia de ${kids[0].firstName}`
+      : `familias de ${kids.map((kid) => kid.firstName).join(", ")}`;
+
+  const text = input.text.trim();
+  const photo =
+    input.photoCount > 0
+      ? `Foto · ${text.slice(0, 40).trimEnd()}${text.length > 40 ? "…" : ""}`
+      : undefined;
+
+  return {
+    id: `post-${now.getTime()}`,
+    child,
+    initials,
+    avatarColor,
+    avatarTextColor,
+    time,
+    meta: "publicado por vos",
+    type: input.type,
+    audience,
+    text,
+    photo,
+    hearts: 0,
+    comments: 0,
+  };
+}
