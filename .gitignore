@@ -44,4 +44,7 @@ next-env.d.ts
 
 # playwright
 .playwright-mcp/*
+
+# supabase CLI local state
+supabase/.temp/
 .playwright-mcp/*
