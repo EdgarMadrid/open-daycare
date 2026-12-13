@@ -1,15 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "lsp": true,
   "mcp": {
     "servers": {
       "playwright": {
         "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "@playwright/mcp@latest"
-        ]
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
       }
     }
+  },
+  "references": {
+    "docs": "../07-DB-Schema",
+    "description": "Schema de base de datos. tablas, columnas y referencias a crear, esto no esta implementado en la base de datos, solo es para referencias"
   }
 }
