@@ -1,9 +1,9 @@
 # SPEC 08 — Tabla `daycares` con patrón de migraciones de Supabase
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** ninguno (primer spec de base de datos; la app sigue con mocks)
 > **Fecha:** 2026-12-13
-> **Objetivo:** Inicializar Supabase en el repo con el patrón de migraciones versionadas y crear la primera migración con la tabla `daycares` (RLS básica) + seed de una guardería de ejemplo, aplicada al proyecto remoto.
+> **Objetivo:** Inicializar Supabase en el repo con el patrón de migraciones versionadas y crear la primera migración con la tabla `daycares` (RLS básica) + seed de 5 guarderías, aplicado al proyecto remoto vía MCP.
 
 ## Alcance
 
@@ -69,16 +69,18 @@ Convención de idioma (del schema de referencia): todo lo persistido va en ingl�
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/config.toml` commiteado y la estructura `supabase/` inicializada con Supabase CLI.
-- [ ] Existe `supabase/migrations/0001_create_daycares.sql` que crea `daycares` (`id uuid PK`, `name text not null`, `created_at timestamptz default now()`).
-- [ ] RLS está habilitada en `daycares` y existe la política de `select` para `authenticated` (verificable con `pg_policies` o dashboard).
-- [ ] `pnpm exec supabase db reset` aplica migraciones y seed sin errores en local.
-- [ ] Tras `db reset`, `select * from daycares` devuelve las 5 guarderías del seed y "Guardería Sala Soles" es la de id `…0001` (primer registro).
-- [ ] `pnpm exec supabase db push` aplica la migración al proyecto remoto sin errores y el dashboard muestra la tabla con RLS activa.
-- [ ] Correr el seed dos veces no duplica la fila (idempotencia con `on conflict`).
-- [ ] El SQL de la migración y del seed está versionado y commiteado; el patrón para migraciones futuras está documentado.
-- [ ] La app no cambia: el feed y `/kids` siguen renderizando desde `data/mocks` (regresión visual sin cambios).
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
+> **Verificación (2026-12-13):** decisión del proyecto: no se usa base de datos local (sin Docker/WSL). La verificación de DB se hace contra el proyecto remoto vía MCP de Supabase (solo lectura). La migración se aplicó al remoto con `apply_migration` (version `20261213172051`), alternativa a `db push`/`db reset` documentada en `supabase/README.md`.
+
+- [x] Existe `supabase/config.jsonc` commiteado y la estructura `supabase/` inicializada con Supabase CLI. (Ajustado: el CLI v3 — `pnpm exec supabase --version` → 3.6.0 — genera `config.jsonc`; `config.toml` es el formato legacy.)
+- [x] Existe `supabase/migrations/0001_create_daycares.sql` que crea `daycares` (`id uuid PK`, `name text not null`, `created_at timestamptz default now()`).
+- [x] RLS está habilitada en `daycares` y existe la política de `select` para `authenticated` (verificado en el remoto con `pg_class.relrowsecurity` y `pg_policies`).
+- [x] La migración y el seed están aplicados al proyecto remoto sin errores vía MCP de Supabase (`apply_migration`, version `20261213172051`; seed re-ejecutado sin duplicar). Originalmente "`pnpm exec supabase db reset` en local": descartado por la decisión de patrón solo remoto.
+- [x] `select * from daycares` en el remoto devuelve las 5 guarderías del seed y "Guardería Sala Soles" es la de id `…0001` (primer registro).
+- [x] La migración está aplicada al proyecto remoto sin errores (vía MCP `apply_migration`, version `20261213172051`, alternativa a `pnpm db:push` sin `supabase link`/Docker) y la tabla existe en el remoto con RLS activa.
+- [x] Correr el seed dos veces no duplica la fila (idempotencia con `on conflict (id) do nothing`; remoto verificado: 5 filas, 5 ids distintos).
+- [x] El SQL de la migración y del seed está versionado y commiteado; el patrón para migraciones futuras está documentado (en `supabase/README.md`).
+- [x] La app no cambia: el feed y `/kids` siguen renderizando desde `data/mocks` (regresión visual sin cambios).
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
 
 ## Decisiones
 
