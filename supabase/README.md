@@ -19,3 +19,25 @@ Todo cambio de schema va por migración versionada — **nunca** editar el schem
 - `0001_create_daycares` aplicada al proyecto remoto vía MCP (version `20261213172051`): tabla `public.daycares` + RLS + política `daycares_read_authenticated`.
 - Seed de 5 guarderías aplicado al remoto y verificado (idempotente).
 - **Decisión:** no se usa base de datos local (sin Docker/WSL). Todo se aplica y verifica contra el proyecto remoto: migraciones con `apply_migration` del MCP de Supabase o `pnpm db:push` con `supabase link` + credenciales. Los scripts `db:push`/`db:reset` quedan en `package.json` para cuando exista entorno con Docker.
+
+### Estado SPEC 09
+
+- `0002_create_users` aplicada al remoto vía MCP (version `20261215100000`): enums `user_role`/`user_status`, tabla `public.users` (+ RLS, políticas `users_select_own`/`users_update_own`) y trigger `on_auth_user_created` (`handle_new_user`, `security definer`, `search_path = ''`).
+- Seed del staff de prueba aplicado y verificado (idempotente, uuid fijo `…0010`).
+
+#### Signup: payload de `raw_user_meta_data`
+
+Los signups deben enviar esta metadata (el trigger completa `full_name` con la parte local del email si falta, y `role` default `parent`):
+
+```json
+{
+  "full_name": "Nombre Apellido",
+  "role": "staff" | "parent" | "admin",
+  "daycare_id": "uuid de la guardería (opcional; los padres pueden llegar sin ella)"
+}
+```
+
+#### Usuario staff de prueba
+
+- Email: `emadrid110@hotmail.com` · Password: `daycare123456`
+- En `supabase/seed.sql` (insert en `auth.users` con `crypt()`); el trigger crea su perfil en `public.users` con `role 'staff'`, `status 'active'`, `full_name "Eduardo Madrid"`, `daycare_id …0001` (Guardería Sala Soles).
