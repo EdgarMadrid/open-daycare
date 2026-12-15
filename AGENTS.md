@@ -52,7 +52,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - `app/` — live app (App Router). Routes: `page.tsx` (feed home), `kids/` (+ `kids/[id]`), `auth/login`, `auth/activate-account`.
 - `components/` — UI por dominio: `feed/`, `kids/`, `auth/`, `layout/` (AppShell, Sidebar, Topbar), `ui/` (primitivas compartidas: Avatar, Badge, Chip, Icon, etc.).
 - `data/` — mocks en memoria (`mock-kids.ts`, `mock-posts.ts`, `mock-invites.ts`). La app aún no consume Supabase; datos reales vendrán después.
-- `specs/` — specs 01–07 (feed-home, kids-screens, auth-screens, large-screen-scaling, add-kid-modal, vincular-padre-modal, crear-publicacion-modal). **Todas implementadas** (acceptance criteria marcados `- [x]`); nuevos specs se agregan aquí como `NN-slug.md`.
+- `specs/` — specs por número `NN-slug.md`. Specs de UI/app: 01–07 (feed-home, kids-screens, auth-screens, large-screen-scaling, add-kid-modal, vincular-padre-modal, crear-publicacion-modal). **Todas implementadas** (acceptance criteria marcados `- [x]`). Specs de base de datos viven en `specs/database/` (08-daycares-table, 09-users-table); todo spec futuro que toque Supabase/DB va en esa subcarpeta.
 - `references/Open-DayCare/` — static design mockups (`pantallas/*.dc.html` + screenshots) of the daycare app UI. Reference only; nothing imports them.
 - `.agents/skills/` — repo-local skills: `spec`, `spec-impl` (spec-driven feature work) y `supabase`, `supabase-postgres-best-practices` (para tareas de base de datos).
 - `opencode.json` → `references.docs` apunta a `../07-DB-Schema/opendaycare-database-schema.md`: schema de BD de referencia (tablas/columnas), aún no implementado en la base de datos.
