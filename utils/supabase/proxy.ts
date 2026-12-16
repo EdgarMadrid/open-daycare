@@ -1,0 +1,46 @@
+import { createServerClient } from "@supabase/ssr";
+import { type NextRequest, NextResponse } from "next/server";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+export async function updateSession(request: NextRequest) {
+  // Create an unmodified response
+  let supabaseResponse = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+
+  const supabase = createServerClient(
+    supabaseUrl!,
+    supabaseKey!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          supabaseResponse = NextResponse.next({
+            request,
+          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
+        },
+      },
+    },
+  );
+
+  // IMPORTANT: Do not run code between createServerClient and
+  // supabase.auth.getClaims(). Calling getClaims() is what actually
+  // refreshes the session and triggers the cookie updates above.
+  const { data } = await supabase.auth.getClaims();
+  void data;
+
+  // IMPORTANT: You *must* return the supabaseResponse object as it is. If you
+  // create a new response object with NextResponse.next() and try to copy
+  // cookies, it won't work.
+  return supabaseResponse;
+}
