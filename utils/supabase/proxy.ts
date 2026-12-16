@@ -21,7 +21,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({
             request,
           })
@@ -37,7 +37,22 @@ export async function updateSession(request: NextRequest) {
   // supabase.auth.getClaims(). Calling getClaims() is what actually
   // refreshes the session and triggers the cookie updates above.
   const { data } = await supabase.auth.getClaims();
-  void data;
+
+  const PUBLIC_PATHS = ["/auth/login", "/auth/activate-account"];
+  const path = request.nextUrl.pathname;
+  const isPublicPath = PUBLIC_PATHS.includes(path);
+
+  if (!data?.claims && !isPublicPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/login";
+    return NextResponse.redirect(url);
+  }
+
+  if (data?.claims && isPublicPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    return NextResponse.redirect(url);
+  }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you
   // create a new response object with NextResponse.next() and try to copy

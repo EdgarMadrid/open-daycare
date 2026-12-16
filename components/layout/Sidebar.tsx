@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { createClient } from "@/utils/supabase/client";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
@@ -28,6 +31,8 @@ interface SidebarProps {
 
 export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
   const { openModal } = useNewPost();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
@@ -59,14 +64,19 @@ export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
             <div className="text-sm font-extrabold text-[#3F362E]">Caro Giménez</div>
             <div className="text-xs text-[#A89A8B]">Maestra · Soles</div>
           </div>
-          <a
-            href="/login"
+          <button
+            type="button"
             title="Cerrar sesión"
-            onClick={onNavigate}
-            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B]"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              await createClient().auth.signOut();
+              router.replace("/auth/login");
+            }}
+            className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B] disabled:opacity-60"
           >
             <Icon name="logout" size={16} />
-          </a>
+          </button>
         </div>
       </div>
     </aside>
