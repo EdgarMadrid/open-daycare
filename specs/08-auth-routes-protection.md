@@ -1,6 +1,6 @@
 # SPEC 08 — Autenticación real con Supabase (email + password) y protección de rutas
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 03 (pantallas de auth, implementado), SPEC 09 (usuario staff de prueba en Supabase, `emadrid110@hotmail.com` / `daycare123456`)
 > **Fecha:** 2026-12-16
 > **Objetivo:** Conectar `/auth/login` a Supabase Auth real (solo email + password, `signInWithPassword`), proteger las rutas privadas en `proxy.ts` redirigiendo a `/auth/login` a los no autenticados (patrón oficial `@supabase/ssr`), con estados mínimos de error, redirección post-login a `/` y logout en el Sidebar.
@@ -48,17 +48,17 @@ Este spec no introduce estructuras nuevas. Reusa:
 
 ## Criterios de aceptación
 
-- [ ] Visitando `/`, `/kids` u otra ruta privada sin sesión: redirect a `/auth/login`.
-- [ ] Visitando `/auth/login` o `/auth/activate-account` con sesión activa: redirect a `/`.
-- [ ] Login con `emadrid110@hotmail.com` / `daycare123456` (Supabase real): navega a `/` y el feed renderiza con sesión.
-- [ ] Login con contraseña incorrecta: mensaje "Email o contraseña incorrectos." bajo el botón, sin navegar.
-- [ ] Submit con email o password vacíos: mensaje "Ingresa tu email y contraseña.", sin llamada a Supabase.
-- [ ] Durante la llamada el botón queda deshabilitado con texto "Iniciando sesión…".
-- [ ] Los inputs de email/password llegan vacíos (sin valores default del mockup).
-- [ ] Logout en el Sidebar cierra la sesión y redirige a `/auth/login`; tras logout, `/` vuelve a redirigir al login.
-- [ ] `/auth/activate-account` sigue visual: el botón "Activar mi cuenta" no hace signup ni navega.
-- [ ] Estilo de login/activate-account sin regresiones visuales (mensajes de error no rompen el layout).
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Visitando `/`, `/kids` u otra ruta privada sin sesión: redirect a `/auth/login`.
+- [x] Visitando `/auth/login` o `/auth/activate-account` con sesión activa: redirect a `/`.
+- [x] Login con `emadrid110@hotmail.com` / `daycare123456` (Supabase real): navega a `/` y el feed renderiza con sesión.
+- [x] Login con contraseña incorrecta: mensaje "Email o contraseña incorrectos." bajo el botón, sin navegar.
+- [x] Submit con email o password vacíos: mensaje "Ingresa tu email y contraseña.", sin llamada a Supabase.
+- [x] Durante la llamada el botón queda deshabilitado con texto "Iniciando sesión…".
+- [x] Los inputs de email/password llegan vacíos (sin valores default del mockup).
+- [x] Logout en el Sidebar cierra la sesión y redirige a `/auth/login`; tras logout, `/` vuelve a redirigir al login.
+- [x] `/auth/activate-account` sigue visual: el botón "Activar mi cuenta" no hace signup ni navega.
+- [x] Estilo de login/activate-account sin regresiones visuales (mensajes de error no rompen el layout).
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
 
 ## Decisiones
 
