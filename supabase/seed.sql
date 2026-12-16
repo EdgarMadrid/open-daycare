@@ -9,7 +9,15 @@ values
   ('00000000-0000-0000-0000-000000000005', 'Guardería Mundo Feliz')
 on conflict (id) do nothing;
 
--- SPEC 09 — usuario staff de prueba.
+-- SPEC 10 — salas de la guardería de prueba (…0001). UUIDs fijos …0011–…0015.
+insert into public.rooms (id, daycare_id, name)
+values
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001', 'Soles'),
+  ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000001', 'Estrellas'),
+  ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000001', 'Lunas'),
+  ('00000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000001', 'Arcoíris'),
+  ('00000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000001', 'Nubes')
+on conflict (id) do nothing;
 -- auth.users con email/uuid fijos; el trigger on_auth_user_created crea el perfil en users.
 insert into auth.users (
   instance_id, id, aud, role, email,

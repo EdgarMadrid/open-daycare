@@ -36,11 +36,10 @@ export interface MockKid {
   parents: MockParent[];
 }
 
-// Salas temporales (hardcodeadas para el modal "Agregar niño"); CRUD de salas en un spec futuro.
-export const ROOMS = ["Soles", "Estrellas", "Lunas"] as const;
-
+// Salas: las salas reales viven en la tabla `rooms` (SPEC 10) y llegan por props
+// desde el server. Ya no se usan salas hardcodeadas.
 // Paleta de avatares: mismos colores ya usados en MOCK_KIDS, rotando.
-const AVATAR_PALETTE: Array<[string, string]> = [
+export const AVATAR_PALETTE: Array<[string, string]> = [
   ["#A9D9E8", "#1F7A93"],
   ["#F4B8CC", "#C44A7A"],
   ["#B9DEC4", "#3E8B62"],
@@ -49,7 +48,7 @@ const AVATAR_PALETTE: Array<[string, string]> = [
   ["#A9C7E8", "#1F7A93"],
 ];
 
-const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+export const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 export interface NewKidInput {
   fullName: string;
@@ -74,7 +73,7 @@ function formatBirthDate(birthDate: string): string {
   return `${day} ${MONTHS_ES[month - 1]} ${year}`;
 }
 
-function ageFromBirthDate(birthDate: string): number {
+export function ageFromBirthDate(birthDate: string): number {
   const [day, month, year] = birthDate.trim().split("/").map(Number);
   const birth = new Date(year, month - 1, day);
   const today = new Date();
@@ -154,6 +153,8 @@ export function buildMockParent(input: NewParentInput, existingParents: MockPare
   };
 }
 
+// MOCK_KIDS: temporal, SOLO para el feed (FeedList/NewPostModal aún no migran
+// a BD — SPEC 10 migró /kids). Borrar cuando el feed lea children de Supabase.
 export const MOCK_KIDS: MockKid[] = [
   {
     id: "mateo-fernandez",

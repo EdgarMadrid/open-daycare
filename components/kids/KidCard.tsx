@@ -35,9 +35,11 @@ export function KidCard({ kid }: KidCardProps) {
         >
           {kid.tag.label}
         </Badge>
-      ) : (
-        <Icon name="chevron-right" size={18} className="text-[#CBB89F]" strokeWidth={2.2} />
-      )}
+      ) : null}
+      <Badge bg="#EADFD0" text="#8A7B68" size="small">
+        {kid.room}
+      </Badge>
+      <Icon name="chevron-right" size={18} className="text-[#CBB89F]" strokeWidth={2.2} />
     </a>
   );
 }
