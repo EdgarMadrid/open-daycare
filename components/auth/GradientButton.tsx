@@ -4,11 +4,20 @@ interface GradientButtonProps {
   children: ReactNode;
   href?: string;
   onClick?: () => void;
+  type?: "button" | "submit";
+  disabled?: boolean;
   className?: string;
 }
 
-export function GradientButton({ children, href, onClick, className }: GradientButtonProps) {
-  const classes = `block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] py-[15px] text-center text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)] cursor-pointer ${className ?? ""}`;
+export function GradientButton({
+  children,
+  href,
+  onClick,
+  type = "button",
+  disabled,
+  className,
+}: GradientButtonProps) {
+  const classes = `block w-full rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] py-[15px] text-center text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${className ?? ""}`;
   if (href) {
     return (
       <a href={href} className={classes}>
@@ -17,7 +26,7 @@ export function GradientButton({ children, href, onClick, className }: GradientB
     );
   }
   return (
-    <button type="button" onClick={onClick} className={classes}>
+    <button type={type} onClick={onClick} disabled={disabled} className={classes}>
       {children}
     </button>
   );

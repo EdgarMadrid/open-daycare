@@ -2,15 +2,45 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FieldLabel } from "@/components/auth/FieldLabel";
 import { GradientButton } from "@/components/auth/GradientButton";
+import { createClient } from "@/utils/supabase/client";
 
 const INPUT_CLASSES =
   "mb-[18px] w-full rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white px-[16px] py-[14px] text-[15px] text-[#3F362E] focus:outline-none placeholder:text-[#B6A99B]";
 
 export function LoginForm() {
-  const [email, setEmail] = useState("caro@opendaycare.com");
+  const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleLogin(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+
+    if (!email.trim() || !password) {
+      setError("Ingresa tu email y contraseña.");
+      return;
+    }
+
+    setLoading(true);
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    setLoading(false);
+
+    if (authError) {
+      setError("Email o contraseña incorrectos.");
+      return;
+    }
+
+    router.replace("/");
+  }
 
   return (
     <div className="w-full max-w-[392px]">
@@ -19,34 +49,42 @@ export function LoginForm() {
       </h2>
       <p className="m-0 mb-[28px] text-[15px] text-[#94887B]">Ingresa para ver el día de hoy.</p>
 
-      <FieldLabel htmlFor="login-email">Email</FieldLabel>
-      <input
-        id="login-email"
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className={INPUT_CLASSES}
-      />
+      <form onSubmit={handleLogin}>
+        <FieldLabel htmlFor="login-email">Email</FieldLabel>
+        <input
+          id="login-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={INPUT_CLASSES}
+        />
 
-      <FieldLabel htmlFor="login-password" className="mb-[8px]">
-        Contraseña
-      </FieldLabel>
-      <input
-        id="login-password"
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="••••••••"
-        className={INPUT_CLASSES}
-      />
+        <FieldLabel htmlFor="login-password" className="mb-[8px]">
+          Contraseña
+        </FieldLabel>
+        <input
+          id="login-password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          className={INPUT_CLASSES}
+        />
 
-      <div className="mb-[20px] text-right">
-        <span className="cursor-pointer text-[13.5px] font-bold text-[#C5503A]">
-          ¿Olvidaste tu contraseña?
-        </span>
-      </div>
+        <div className="mb-[20px] text-right">
+          <span className="cursor-pointer text-[13.5px] font-bold text-[#C5503A]">
+            ¿Olvidaste tu contraseña?
+          </span>
+        </div>
 
-      <GradientButton onClick={() => {}}>Iniciar sesión</GradientButton>
+        <GradientButton type="submit" disabled={loading}>
+          {loading ? "Iniciando sesión…" : "Iniciar sesión"}
+        </GradientButton>
+
+        {error && (
+          <p className="mt-[12px] text-[13.5px] font-semibold text-[#C5503A]">{error}</p>
+        )}
+      </form>
 
       <p className="m-0 mt-[24px] text-center text-[14.5px] text-[#94887B]">
         ¿Te invitó la guardería?{" "}
