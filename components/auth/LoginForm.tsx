@@ -27,19 +27,34 @@ export function LoginForm() {
     }
 
     setLoading(true);
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setLoading(false);
+    try {
+      const supabase = createClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (authError) {
-      setError("Email o contraseña incorrectos.");
-      return;
+      if (authError) {
+        if (authError.code === "email_not_confirmed") {
+          setError("Confirma tu email antes de iniciar sesión. Revisa tu correo.");
+        } else if (authError.code === "invalid_credentials") {
+          setError("Email o contraseña incorrectos.");
+        } else {
+          setError("No se pudo iniciar sesión. Intenta de nuevo.");
+        }
+        if (process.env.NODE_ENV === "development") {
+          console.error("[LoginForm] signInWithPassword error:", authError.code, authError.message);
+        }
+        return;
+      }
+
+      router.replace("/");
+    } catch (err) {
+      console.error("[LoginForm] unexpected error:", err);
+      setError("No se pudo iniciar sesión. Intenta de nuevo.");
+    } finally {
+      setLoading(false);
     }
-
-    router.replace("/");
   }
 
   return (
