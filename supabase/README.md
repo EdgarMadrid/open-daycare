@@ -41,3 +41,10 @@ Los signups deben enviar esta metadata (el trigger completa `full_name` con la p
 
 - Email: `emadrid110@hotmail.com` · Password: `daycare123456`
 - En `supabase/seed.sql` (insert en `auth.users` con `crypt()`); el trigger crea su perfil en `public.users` con `role 'staff'`, `status 'active'`, `full_name "Eduardo Madrid"`, `daycare_id …0001` (Guardería Sala Soles).
+
+### Estado SPEC 10
+
+- `0003_create_rooms_children` aplicada al remoto vía MCP: enum `child_status` (`active`/`archived`), tablas `public.rooms` y `public.children` según el schema de referencia, RLS activa con políticas `*_select_authenticated` / `*_insert_authenticated` para `authenticated` (RLS simple sin granularidad por rol — spec futuro).
+- Seed de 5 salas aplicado y verificado (idempotente, UUIDs fijos `…0011`–`…0015`, guardería `…0001`): Soles, Estrellas, Lunas, Arcoíris, Nubes.
+- La app consume datos reales: `/kids` lee `children` (join a `rooms`) desde `app/kids/page.tsx`; el modal "Agregar niño" inserta vía `POST /api/kids` (`app/api/kids/route.ts`, usa `utils/supabase/server.ts`).
+- Convención de datos: `allergy_tags` en inglés (`peanut`, `lactose`, …); el input del modal "Maní, Lactosa" se traduce en el handler. `birth_date` se persiste como `yyyy-mm-dd` (el modal valida `dd/mm/aaaa`).

@@ -9,22 +9,49 @@ import { AddKidModal } from "./AddKidModal";
 
 interface KidsBoardProps {
   kids: MockKid[];
+  rooms: string[];
 }
 
-export function KidsBoard({ kids: initialKids }: KidsBoardProps) {
+interface KidCreatedResponse {
+  child: { id: string };
+}
+
+export function KidsBoard({ kids: initialKids, rooms }: KidsBoardProps) {
   const [kids, setKids] = useState(initialKids);
   const [modalOpen, setModalOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   return (
     <>
       <KidsPageHeader onAddKid={() => setModalOpen(true)} />
-      <KidsBrowser kids={kids} />
+      <KidsBrowser kids={kids} rooms={rooms} />
       <AddKidModal
         open={modalOpen}
+        rooms={rooms}
+        saving={saving}
         onClose={() => setModalOpen(false)}
-        onSaved={(input) => {
-          setKids((prev) => [...prev, buildMockKid(input, prev)]);
-          setModalOpen(false);
+        onSaved={async (input) => {
+          setSaving(true);
+          try {
+            const response = await fetch("/api/kids", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(input),
+            });
+            if (!response.ok) {
+              const { error } = (await response.json()) as { error?: string };
+              alert(error ?? "No se pudo guardar el niño");
+              return;
+            }
+            const { child } = (await response.json()) as KidCreatedResponse;
+            setKids((prev) => [
+              ...prev,
+              { ...buildMockKid(input, prev), id: child.id },
+            ]);
+            setModalOpen(false);
+          } finally {
+            setSaving(false);
+          }
         }}
       />
     </>

@@ -111,19 +111,25 @@ Convenciones: los datos persisten en inglés (etiquetas de alergia `peanut`, `la
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/migrations/0003_create_rooms_children.sql` que crea el enum `child_status` (`active`/`archived`) y las tablas `rooms` y `children` con las columnas del schema de referencia.
-- [ ] `children.room_id` es FK a `rooms(id)` y `rooms.daycare_id` es FK a `daycares(id)`.
-- [ ] RLS está habilitada en `rooms` y `children`, y existen las políticas select/insert para `authenticated`.
-- [ ] El remoto tiene exactamente 5 salas para la guardería `…0001`: Soles, Estrellas, Lunas, Arcoíris, Nubes.
-- [ ] Re-ejecutar el seed no duplica salas (idempotente, UUIDs fijos).
-- [ ] El select "SALA" de `AddKidModal` muestra las 5 salas desde la tabla `rooms` (ya no desde `data/mock-kids.ts`).
-- [ ] Completar el modal con un niño válido y "Guardar" inserta una fila en `children` del remoto con `full_name`, `birth_date`, `room_id`, `allergy_tags` y `medical_notes` correctos.
-- [ ] El niño creado aparece en la lista de `/kids` tras guardar, con su sala y edad correctas.
-- [ ] El formulario con errores (nombre vacío, fecha inválida o futura) no llama a la API ni inserta nada.
-- [ ] Cada tarjeta de niño muestra un badge con el nombre de su sala.
-- [ ] La fila de filtros muestra todas las salas con su conteo real de niños (`Todas (N)` incluido) y salas vacías muestran `(0)`.
-- [ ] Hacer clic en un chip filtra la lista por esa sala y el filtro se combina con el buscador de nombre.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
+> **Verificación (2026-12-16):** migración `0003_create_rooms_children` aplicada al remoto vía MCP `apply_migration`; seed re-ejecutado vía `execute_sql`. Flujo E2E real verificado con Playwright (login staff → modal → insert → lista → filtros), screenshots en `.playwright-mcp/`.
+
+- [x] Existe `supabase/migrations/0003_create_rooms_children.sql` que crea el enum `child_status` (`active`/`archived`) y las tablas `rooms` y `children` con las columnas del schema de referencia.
+- [x] `children.room_id` es FK a `rooms(id)` y `rooms.daycare_id` es FK a `daycares(id)`.
+- [x] RLS está habilitada en `rooms` y `children`, y existen las políticas select/insert para `authenticated`.
+- [x] El remoto tiene exactamente 5 salas para la guardería `…0001`: Soles, Estrellas, Lunas, Arcoíris, Nubes.
+- [x] Re-ejecutar el seed no duplica salas (idempotente, UUIDs fijos).
+- [x] El select "SALA" de `AddKidModal` muestra las 5 salas desde la tabla `rooms` (ya no desde `data/mock-kids.ts`).
+- [x] Completar el modal con un niño válido y "Guardar" inserta una fila en `children` del remoto con `full_name`, `birth_date`, `room_id`, `allergy_tags` y `medical_notes` correctos.
+- [x] El niño creado aparece en la lista de `/kids` tras guardar, con su sala y edad correctas.
+- [x] El formulario con errores (nombre vacío, fecha inválida o futura) no llama a la API ni inserta nada.
+- [x] Cada tarjeta de niño muestra un badge con el nombre de su sala.
+- [x] La fila de filtros muestra todas las salas con su conteo real de niños (`Todas (N)` incluido) y salas vacías muestran `(0)`.
+- [x] Hacer clic en un chip filtra la lista por esa sala y el filtro se combina con el buscador de nombre.
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+
+> **Estado:** Implemented
+>
+> **Adición (2026-12-16, petición del usuario):** el perfil `/kids/[id]` también lee de la BD — `findKid()` consulta `children` por uuid (join `rooms`) y mapea a `MockKid`; fallback a mocks para los datos demo con slug. `generateStaticParams` se quitó (server-render por request). Verificado: click en card → perfil real de "Lucía Vargas" (edad, sala, alergias, ingreso).
 
 ## Decisiones
 

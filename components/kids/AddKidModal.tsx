@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { ROOMS, type NewKidInput } from "@/data/mock-kids";
+import type { NewKidInput } from "@/data/mock-kids";
 
 interface AddKidModalProps {
   open: boolean;
+  rooms: string[];
+  saving: boolean;
   onClose: () => void;
   onSaved: (input: NewKidInput) => void;
 }
@@ -37,7 +39,7 @@ interface FormErrors {
 const EMPTY_FORM: FormState = {
   fullName: "",
   birthDate: "",
-  room: "Soles",
+  room: "",
   allergies: "",
   medicalNotes: "",
 };
@@ -65,7 +67,7 @@ function validateBirthDate(value: string): string | undefined {
   return undefined;
 }
 
-export function AddKidModal({ open, onClose, onSaved }: AddKidModalProps) {
+export function AddKidModal({ open, rooms, saving, onClose, onSaved }: AddKidModalProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -98,8 +100,7 @@ export function AddKidModal({ open, onClose, onSaved }: AddKidModalProps) {
     };
     setErrors(nextErrors);
     if (nextErrors.fullName || nextErrors.birthDate) return;
-    onSaved(form);
-    close();
+    onSaved({ ...form, room: form.room || rooms[0] || "" });
   };
 
   if (!open) return null;
@@ -130,9 +131,10 @@ export function AddKidModal({ open, onClose, onSaved }: AddKidModalProps) {
           <button
             type="button"
             onClick={handleSave}
-            className="cursor-pointer border-none bg-transparent p-0 text-[15px] font-extrabold text-[#D9583C]"
+            disabled={saving}
+            className="cursor-pointer border-none bg-transparent p-0 text-[15px] font-extrabold text-[#D9583C] disabled:opacity-50"
           >
-            Guardar
+            {saving ? "Guardando…" : "Guardar"}
           </button>
         </div>
 
@@ -181,13 +183,13 @@ export function AddKidModal({ open, onClose, onSaved }: AddKidModalProps) {
               <div className="relative">
                 <select
                   id="add-kid-room"
-                  value={form.room}
+                  value={form.room || rooms[0] || ""}
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, room: event.target.value }))
                   }
                   className={`${inputValidClass} appearance-none pr-10 font-bold`}
                 >
-                  {ROOMS.map((room) => (
+                  {rooms.map((room) => (
                     <option key={room} value={room}>
                       {room}
                     </option>
