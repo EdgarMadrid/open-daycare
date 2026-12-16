@@ -51,12 +51,24 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - `app/` — live app (App Router). Routes: `page.tsx` (feed home), `kids/` (+ `kids/[id]`), `auth/login`, `auth/activate-account`.
 - `components/` — UI por dominio: `feed/`, `kids/`, `auth/`, `layout/` (AppShell, Sidebar, Topbar), `ui/` (primitivas compartidas: Avatar, Badge, Chip, Icon, etc.).
-- `data/` — mocks en memoria (`mock-kids.ts`, `mock-posts.ts`, `mock-invites.ts`). La app aún no consume Supabase; datos reales vendrán después.
+- `data/` — mocks en memoria (`mock-kids.ts`, `mock-posts.ts`, `mock-invites.ts`). La app consume Supabase vía los helpers en `utils/supabase/` (ver sección "Supabase"); los mocks siguen activos para las pantallas aún no migradas.
 - `specs/` — specs por número `NN-slug.md`. Specs de UI/app: 01–07 (feed-home, kids-screens, auth-screens, large-screen-scaling, add-kid-modal, vincular-padre-modal, crear-publicacion-modal). **Todas implementadas** (acceptance criteria marcados `- [x]`). Specs de base de datos viven en `specs/database/` (08-daycares-table, 09-users-table); todo spec futuro que toque Supabase/DB va en esa subcarpeta.
 - `references/Open-DayCare/` — static design mockups (`pantallas/*.dc.html` + screenshots) of the daycare app UI. Reference only; nothing imports them.
 - `.agents/skills/` — repo-local skills: `spec`, `spec-impl` (spec-driven feature work) y `supabase`, `supabase-postgres-best-practices` (para tareas de base de datos).
 - `opencode.json` → `references.docs` apunta a `../07-DB-Schema/opendaycare-database-schema.md`: schema de BD de referencia (tablas/columnas), aún no implementado en la base de datos.
 - `.env.template` — variables Supabase esperadas (URL, credenciales DB). Crear `.env` a partir de él cuando se conecte Supabase.
+
+## Supabase (acceso a la base de datos)
+
+La app ya está conectada a Supabase. Packages instalados: `@supabase/supabase-js` y `@supabase/ssr` (usar `pnpm`, nunca npm).
+
+Helpers del cliente (usar SIEMPRE estos, nunca crear clientes ad-hoc):
+
+- `utils/supabase/server.ts` → `createClient(cookieStore)` — Server Components / Route Handlers. Recibe `await cookies()` de `next/headers`.
+- `utils/supabase/client.ts` → `createClient()` — Client Components ("use client"), usa `createBrowserClient`.
+- `utils/supabase/proxy.ts` → `updateSession(request)` — refresh de sesión; lo invoca `proxy.ts` en la raíz (Next 16: convención `proxy`, NO `middleware` — está deprecado). Los helpers son los "paquetes propios" del proyecto; para docs actuales de `@supabase/ssr` usar Context7 antes de escribir código que los use.
+
+Env vars (`.env.local`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Nunca commitear `.env.local` ni exponer claves.
 
 ## Playwright MCP
 
