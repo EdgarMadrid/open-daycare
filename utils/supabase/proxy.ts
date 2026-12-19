@@ -42,6 +42,12 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublicPath = PUBLIC_PATHS.includes(path);
 
+  // Las rutas de API gestionan su propio auth (401/400) y no deben
+  // redirigir a páginas HTML (rompería a los clientes que esperan JSON).
+  if (path.startsWith("/api")) {
+    return supabaseResponse;
+  }
+
   if (!data?.claims && !isPublicPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";

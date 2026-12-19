@@ -48,3 +48,25 @@ Los signups deben enviar esta metadata (el trigger completa `full_name` con la p
 - Seed de 5 salas aplicado y verificado (idempotente, UUIDs fijos `…0011`–`…0015`, guardería `…0001`): Soles, Estrellas, Lunas, Arcoíris, Nubes.
 - La app consume datos reales: `/kids` lee `children` (join a `rooms`) desde `app/kids/page.tsx`; el modal "Agregar niño" inserta vía `POST /api/kids` (`app/api/kids/route.ts`, usa `utils/supabase/server.ts`).
 - Convención de datos: `allergy_tags` en inglés (`peanut`, `lactose`, …); el input del modal "Maní, Lactosa" se traduce en el handler. `birth_date` se persiste como `yyyy-mm-dd` (el modal valida `dd/mm/aaaa`).
+
+### Estado SPEC 11
+
+- `0004_create_invitations_parent_children` aplicada al remoto vía MCP (junto con `0004b_invitations_update_policy_expire_function`): enums `relationship_type` (`father`/`mother`/`guardian`) e `invitation_status` (`pending`/`accepted`/`expired`/`cancelled`), tablas `public.invitations` (UNIQUE en `code`) y `public.parent_children` (UNIQUE `parent_id, child_id`), RLS con políticas `*_select_authenticated` / `*_insert_authenticated` en ambas + `invitations_update_authenticated` (el flujo de activación cierra la invitación).
+- Función `expire_stale_invitations()` (`security definer`): marca `expired` toda invitación `pending` con `expires_at < now()`. Expiración perezosa — se llama desde `POST /api/auth/activate` (hora del Postgres, sin cron).
+- La app consume datos reales: el modal "Vincular padre" envía vía `POST /api/invitations` (`app/api/invitations/route.ts`) — genera el código server-side, inserta la invitación con `expires_at = +7 días` y envía el correo con Resend. La activación va por `POST /api/auth/activate` (`app/api/auth/activate/route.ts`): valida código+email+password, hace `signUp` con `role: 'parent'`, inserta el vínculo en `parent_children` y marca la invitación `accepted`.
+- El lookup anónimo de invitaciones usa `utils/supabase/admin.ts` (service role key, server-only): la RLS de `invitations` bloquea el `select` sin sesión, y la activación se llama antes de crear la cuenta.
+
+#### Variables de entorno (SPEC 11)
+
+En `.env` (placeholders en `.env.template`):
+
+- `RESEND_API_KEY` — API key de Resend (solo envío; se genera en resend.com/api-keys).
+- `NEXT_PUBLIC_APP_URL` — base URL de los links del correo (hoy `http://localhost:3000`; el dominio real en producción).
+- `SUPABASE_SERVICE_ROLE_KEY` — service role secret del proyecto (dashboard → Project Settings → Data API). Solo server-side, nunca en el cliente.
+
+#### Correo de invitación (Resend)
+
+- Remitente: `Open DayCare <onboarding@resend.dev>` (constante `RESEND_FROM` en `app/api/invitations/route.ts`). El dominio de prueba solo envía al email dueño de la cuenta de Resend; para otros destinatarios hay que verificar un dominio propio en resend.com/domains y cambiar `from`.
+- Template: `utils/email/invitation-template.ts` (HTML + CSS inline, tablas para compatibilidad con clientes de correo). Incluye saludo, nombre del niño, parentesco, caja del código, vencimiento y link `{NEXT_PUBLIC_APP_URL}/auth/activate-account?code={code}` (el código viaja en la query para pre-cargar el formulario; la validación real es código + email + password en el server).
+- Flujo: modal "Vincular padre" → `POST /api/invitations` → fila en `invitations` + correo. Si el envío falla, la invitación se elimina (con el client admin; la RLS no tiene política DELETE para el client de sesión) y el handler devuelve error.
+- Config de auth: **Confirm email desactivado** (Authentication → Providers → Email) para que `signUp` devuelva sesión y el flujo de activación complete el vínculo en un solo paso.

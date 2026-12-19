@@ -1,9 +1,8 @@
-import { MOCK_INVITE } from "@/data/mock-invites";
 import { LogoSquare } from "@/components/auth/LogoSquare";
 import { InviteeCard } from "@/components/auth/InviteeCard";
 import { ActivateForm } from "@/components/auth/ActivateForm";
 
-export function AuthActivateScreen() {
+export function AuthActivateScreen({ initialCode }: { initialCode: string }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FBF4EC] p-[40px]">
       <div className="w-full max-w-[440px]">
@@ -17,7 +16,7 @@ export function AuthActivateScreen() {
 
         <InviteeCard />
 
-        <ActivateForm code={MOCK_INVITE.code} email={MOCK_INVITE.email} />
+        <ActivateForm initialCode={initialCode} />
       </div>
     </main>
   );

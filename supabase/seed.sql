@@ -19,6 +19,8 @@ values
   ('00000000-0000-0000-0000-000000000015', '00000000-0000-0000-0000-000000000001', 'Nubes')
 on conflict (id) do nothing;
 -- auth.users con email/uuid fijos; el trigger on_auth_user_created crea el perfil en users.
+-- OJO: la fila en auth.identities es obligatoria — sin ella GoTrue falla con
+-- "Database error querying schema" al loguearse (500).
 insert into auth.users (
   instance_id, id, aud, role, email,
   encrypted_password, email_confirmed_at, created_at, updated_at,
@@ -33,3 +35,19 @@ values (
   '{"role":"staff","full_name":"Eduardo Madrid","daycare_id":"00000000-0000-0000-0000-000000000001"}'
 )
 on conflict (id) do nothing;
+
+-- Identidad email del usuario (GoTrue la requiere para resolver el login).
+insert into auth.identities (provider_id, user_id, provider, id, identity_data, last_updated_at, created_at, updated_at)
+values (
+  'email',
+  '00000000-0000-0000-0000-000000000010',
+  'email',
+  '00000000-0000-0000-0000-000000000010',
+  jsonb_build_object(
+    'sub', '00000000-0000-0000-0000-000000000010',
+    'email', 'emadrid110@hotmail.com',
+    'email_verified', true
+  ),
+  now(), now(), now()
+)
+on conflict do nothing;

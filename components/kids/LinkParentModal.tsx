@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { NewParentInput } from "@/data/mock-kids";
 
 interface LinkParentModalProps {
+  childId: string;
   kidFullName: string;
   open: boolean;
   onClose: () => void;
@@ -35,22 +36,16 @@ interface FormErrors {
   email?: string;
 }
 
+interface SentInvitation {
+  code: string;
+  expiresAt: string;
+}
+
 const EMPTY_FORM: FormState = {
   name: "",
   email: "",
   relation: "Mamá",
 };
-
-// Código de invitación: 5 chars A-Z0-9 sin caracteres ambiguos (0/O/1/I).
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-export function generateInvitationCode(): string {
-  let code = "";
-  for (let i = 0; i < 5; i += 1) {
-    code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-  }
-  return code;
-}
 
 function validateEmail(value: string): string | undefined {
   if (!value.trim()) return "El email es requerido";
@@ -60,6 +55,7 @@ function validateEmail(value: string): string | undefined {
 }
 
 export function LinkParentModal({
+  childId,
   kidFullName,
   open,
   onClose,
@@ -68,12 +64,16 @@ export function LinkParentModal({
   const nameRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [invitationCode, setInvitationCode] = useState(generateInvitationCode);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | undefined>();
+  const [sent, setSent] = useState<SentInvitation | undefined>();
 
   const close = () => {
+    if (submitting) return;
     setForm(EMPTY_FORM);
     setErrors({});
-    setInvitationCode(generateInvitationCode());
+    setApiError(undefined);
+    setSent(undefined);
     onClose();
   };
 
@@ -92,18 +92,57 @@ export function LinkParentModal({
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const nextErrors: FormErrors = {
       name: form.name.trim() ? undefined : "El nombre es requerido",
       email: validateEmail(form.email),
     };
     setErrors(nextErrors);
     if (nextErrors.name || nextErrors.email) return;
-    onSubmit({ ...form, invitationCode });
-    close();
+
+    setSubmitting(true);
+    setApiError(undefined);
+    try {
+      const response = await fetch("/api/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          childId,
+          fullName: form.name,
+          email: form.email,
+          relationship: form.relation,
+        }),
+      });
+      const data = (await response.json()) as {
+        code?: string;
+        expiresAt?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.code || !data.expiresAt) {
+        throw new Error(data.error ?? "Error al enviar la invitación");
+      }
+
+      // The code lives server-side now; show the one the server returned.
+      setSent({ code: data.code, expiresAt: data.expiresAt });
+      onSubmit({ ...form, invitationCode: data.code });
+    } catch (error) {
+      setApiError(
+        error instanceof Error ? error.message : "Error al enviar la invitación",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!open) return null;
+
+  const sentDate = sent
+    ? new Intl.DateTimeFormat("es", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(sent.expiresAt))
+    : "";
 
   return (
     <div
@@ -148,83 +187,121 @@ export function LinkParentModal({
             </span>
           </div>
 
-          <label className={labelClass} htmlFor="link-parent-name">
-            NOMBRE DEL PADRE/MADRE
-          </label>
-          <input
-            id="link-parent-name"
-            ref={nameRef}
-            type="text"
-            value={form.name}
-            onChange={(event) => {
-              setForm((prev) => ({ ...prev, name: event.target.value }));
-              clearErrorOnEdit("name");
-            }}
-            placeholder="Ej. Diego Fernández"
-            className={`${errors.name ? inputInvalidClass : inputValidClass} mb-[18px]`}
-          />
-          {errors.name && (
-            <p className={`${errorClass} -mt-[12px] mb-[18px]`}>{errors.name}</p>
+          {apiError && (
+            <div className="mb-5 flex gap-[11px] rounded-[14px] bg-[#FBEAE6] px-4 py-[13px]">
+              <Icon
+                name="info"
+                size={20}
+                strokeWidth={2}
+                className="mt-px flex-none text-[#D9583C]"
+              />
+              <span className="text-[13.5px] leading-[1.45] font-bold text-[#D9583C]">
+                {apiError}
+              </span>
+            </div>
           )}
 
-          <label className={labelClass} htmlFor="link-parent-email">
-            EMAIL
-          </label>
-          <input
-            id="link-parent-email"
-            type="email"
-            value={form.email}
-            onChange={(event) => {
-              setForm((prev) => ({ ...prev, email: event.target.value }));
-              clearErrorOnEdit("email");
-            }}
-            placeholder="correo@ejemplo.com"
-            className={`${errors.email ? inputInvalidClass : inputValidClass} mb-[18px]`}
-          />
-          {errors.email && (
-            <p className={`${errorClass} -mt-[12px] mb-[18px]`}>{errors.email}</p>
-          )}
-
-          <div className="mb-[10px] text-[12px] font-extrabold tracking-[.7px] text-[#94887B]">
-            PARENTESCO
-          </div>
-          <div className="mb-5 flex gap-[9px]">
-            {RELATIONS.map((relation) => (
+          {sent ? (
+            <>
+              <p className="mb-5 text-[14.5px] leading-[1.5] text-[#6E6359]">
+                Invitación enviada a <strong>{form.email}</strong>. El padre
+                recibirá este código por correo:
+              </p>
+              <div className="mb-5 rounded-[16px] border-[1.5px] border-dashed border-[#E6D08A] bg-[#FBF1D6] px-[18px] py-[18px] text-center">
+                <div className="mb-2 text-[12px] font-extrabold tracking-[.7px] text-[#A88526]">
+                  CÓDIGO DE INVITACIÓN
+                </div>
+                <div className="font-(family-name:--font-fredoka) text-[34px] font-semibold tracking-[7px] text-[#8A7234]">
+                  {sent.code}
+                </div>
+                <div className="mt-[6px] text-[13px] text-[#A88526]">
+                  Vence el {sentDate}
+                </div>
+              </div>
               <button
-                key={relation}
                 type="button"
-                onClick={() => setForm((prev) => ({ ...prev, relation }))}
-                className={`flex-1 cursor-pointer rounded-full border-[1.5px] py-[11px] text-[14px] font-extrabold ${
-                  form.relation === relation
-                    ? "border-[#9FB8EC] bg-[#CCD8F4] text-[#4E72C8]"
-                    : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
-                }`}
+                onClick={close}
+                className="flex w-full cursor-pointer items-center justify-center gap-[9px] rounded-[14px] border-none bg-gradient-to-b from-[#F4977E] to-[#EE8164] py-[14px] text-[15.5px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)]"
               >
-                {relation}
+                Listo
               </button>
-            ))}
-          </div>
+            </>
+          ) : (
+            <>
+              <label className={labelClass} htmlFor="link-parent-name">
+                NOMBRE DEL PADRE/MADRE
+              </label>
+              <input
+                id="link-parent-name"
+                ref={nameRef}
+                type="text"
+                value={form.name}
+                onChange={(event) => {
+                  setForm((prev) => ({ ...prev, name: event.target.value }));
+                  clearErrorOnEdit("name");
+                }}
+                placeholder="Ej. Diego Fernández"
+                className={`${errors.name ? inputInvalidClass : inputValidClass} mb-[18px]`}
+              />
+              {errors.name && (
+                <p className={`${errorClass} -mt-[12px] mb-[18px]`}>
+                  {errors.name}
+                </p>
+              )}
 
-          <div className="mb-5 rounded-[16px] border-[1.5px] border-dashed border-[#E6D08A] bg-[#FBF1D6] px-[18px] py-[18px] text-center">
-            <div className="mb-2 text-[12px] font-extrabold tracking-[.7px] text-[#A88526]">
-              CÓDIGO DE INVITACIÓN
-            </div>
-            <div className="font-(family-name:--font-fredoka) text-[34px] font-semibold tracking-[7px] text-[#8A7234]">
-              {invitationCode}
-            </div>
-            <div className="mt-[6px] text-[13px] text-[#A88526]">
-              Vence en 7 días
-            </div>
-          </div>
+              <label className={labelClass} htmlFor="link-parent-email">
+                EMAIL
+              </label>
+              <input
+                id="link-parent-email"
+                type="email"
+                value={form.email}
+                onChange={(event) => {
+                  setForm((prev) => ({ ...prev, email: event.target.value }));
+                  clearErrorOnEdit("email");
+                }}
+                placeholder="correo@ejemplo.com"
+                className={`${errors.email ? inputInvalidClass : inputValidClass} mb-[18px]`}
+              />
+              {errors.email && (
+                <p className={`${errorClass} -mt-[12px] mb-[18px]`}>
+                  {errors.email}
+                </p>
+              )}
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="flex w-full cursor-pointer items-center justify-center gap-[9px] rounded-[14px] border-none bg-gradient-to-b from-[#F4977E] to-[#EE8164] py-[14px] text-[15.5px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)]"
-          >
-            <Icon name="send" size={19} strokeWidth={2} className="text-white" />
-            Enviar invitación
-          </button>
+              <div className="mb-[10px] text-[12px] font-extrabold tracking-[.7px] text-[#94887B]">
+                PARENTESCO
+              </div>
+              <div className="mb-5 flex gap-[9px]">
+                {RELATIONS.map((relation) => (
+                  <button
+                    key={relation}
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({ ...prev, relation }))
+                    }
+                    className={`flex-1 cursor-pointer rounded-full border-[1.5px] py-[11px] text-[14px] font-extrabold ${
+                      form.relation === relation
+                        ? "border-[#9FB8EC] bg-[#CCD8F4] text-[#4E72C8]"
+                        : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
+                    }`}
+                  >
+                    {relation}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="flex w-full cursor-pointer items-center justify-center gap-[9px] rounded-[14px] border-none bg-gradient-to-b from-[#F4977E] to-[#EE8164] py-[14px] text-[15.5px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,.7)] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                <Icon name="send" size={19} strokeWidth={2} className="text-white" />
+                {submitting ? "Enviando…" : "Enviar invitación"}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
