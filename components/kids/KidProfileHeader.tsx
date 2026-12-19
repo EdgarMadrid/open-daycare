@@ -17,8 +17,8 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
         size={84}
         fontSize={34}
       />
-      <div className="flex-1">
-        <h1 className="m-0 font-(family-name:--font-fredoka) text-[28px] font-semibold text-[#3F362E] md:whitespace-nowrap">
+      <div className="min-w-0 flex-1">
+        <h1 className="m-0 font-(family-name:--font-fredoka) text-[28px] font-semibold text-[#3F362E] [overflow-wrap:anywhere]">
           {kid.fullName}
         </h1>
         <p className="m-0 mt-[3px] text-[15px] text-[#94887B]">
@@ -27,7 +27,7 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
       </div>
       <a
         href="/agregar-nino"
-        className="rounded-xl border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-4 py-[9px] text-[14px] font-bold text-[#6E6359]"
+        className="flex-none rounded-xl border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-4 py-[9px] text-[14px] font-bold text-[#6E6359]"
       >
         Editar
       </a>
