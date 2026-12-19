@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import type { NewParentInput } from "@/data/mock-kids";
 
@@ -61,6 +62,7 @@ export function LinkParentModal({
   onClose,
   onSubmit,
 }: LinkParentModalProps) {
+  const router = useRouter();
   const nameRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -118,6 +120,12 @@ export function LinkParentModal({
         expiresAt?: string;
         error?: string;
       };
+      // Stale/invalid session: the server rejected the user — go to login
+      // instead of showing an inline error the user cannot act on.
+      if (response.status === 401) {
+        router.replace("/auth/login");
+        return;
+      }
       if (!response.ok || !data.code || !data.expiresAt) {
         throw new Error(data.error ?? "Error al enviar la invitación");
       }
