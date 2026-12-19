@@ -17,7 +17,8 @@ export function ParentLinksCard({ kid }: ParentLinksCardProps) {
 
   const handleSubmit = (input: Parameters<typeof buildMockParent>[0]) => {
     setParents((prev) => [...prev, buildMockParent(input, prev)]);
-    setModalOpen(false);
+    // El modal NO se cierra aquí: muestra la vista de éxito con el código
+    // devuelto por el server; el usuario cierra con "Listo" / X / Esc.
   };
 
   return (

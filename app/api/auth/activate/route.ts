@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { createAdminClient } from "@/utils/supabase/admin";
 
 interface ActivatePayload {
   code: string;
@@ -9,6 +10,9 @@ interface ActivatePayload {
 }
 
 export async function POST(request: NextRequest) {
+  // Invitation lookups run without a user session (anonymous activation),
+  // so they go through the admin client (service role, server-side only).
+  const admin = createAdminClient();
   const supabase = await createClient(await cookies());
 
   let payload: ActivatePayload;
@@ -35,8 +39,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Look up the invitation by code. Expiry compares against Postgres time.
-  const { data: invitation, error: invitationError } = await supabase
+  // Look up the invitation by code.
+  const { data: invitation, error: invitationError } = await admin
     .from("invitations")
     .select(
       "id, child_id, full_name, email, relationship, status, expires_at",
@@ -49,8 +53,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Lazy expiry (DB time via expire_stale_invitations), then re-read the fresh status.
-  await supabase.rpc("expire_stale_invitations");
-  const { data: fresh, error: freshError } = await supabase
+  await admin.rpc("expire_stale_invitations");
+  const { data: fresh, error: freshError } = await admin
     .from("invitations")
     .select("id, status")
     .eq("code", code)
