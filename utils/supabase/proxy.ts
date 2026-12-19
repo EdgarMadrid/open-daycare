@@ -33,10 +33,11 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // IMPORTANT: Do not run code between createServerClient and
-  // supabase.auth.getClaims(). Calling getClaims() is what actually
-  // refreshes the session and triggers the cookie updates above.
-  const { data } = await supabase.auth.getClaims();
+  // getUser() (not getClaims()) contacts the Auth server so a session whose
+  // user no longer exists (deleted account, revoked token) is rejected here —
+  // getClaims() only verifies the JWT signature offline and would let a
+  // stale session through, surfacing "No autenticado" errors on the page.
+  const { data, error } = await supabase.auth.getUser();
 
   const PUBLIC_PATHS = ["/auth/login", "/auth/activate-account"];
   const path = request.nextUrl.pathname;
@@ -48,13 +49,20 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (!data?.claims && !isPublicPath) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
-    return NextResponse.redirect(url);
+  const isAuthenticated = Boolean(data?.user) && !error;
+
+  if (!isAuthenticated) {
+    // Clear the stale session cookies so the browser stops sending a dead JWT.
+    await supabase.auth.signOut();
+    if (!isPublicPath) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/login";
+      return NextResponse.redirect(url);
+    }
+    return supabaseResponse;
   }
 
-  if (data?.claims && isPublicPath) {
+  if (isPublicPath) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
