@@ -58,6 +58,7 @@ export function ParentLinksCard({ kid }: ParentLinksCardProps) {
         </button>
       </div>
       <LinkParentModal
+        childId={kid.id}
         kidFullName={kid.fullName}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
