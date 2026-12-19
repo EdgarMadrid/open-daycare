@@ -40,6 +40,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 });
   }
 
+  // Children data is staff-only: parents cannot create children.
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  if (!profile || profile.role === "parent") {
+    return NextResponse.json({ error: "Sin permisos" }, { status: 403 });
+  }
+
   let payload: CreateKidPayload;
   try {
     payload = (await request.json()) as CreateKidPayload;

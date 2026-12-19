@@ -1,7 +1,10 @@
 import { AppShell } from "@/components/layout/AppShell";
 import { KidsBoard } from "@/components/kids/KidsBoard";
 import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { createClient, getUserRole } from "@/utils/supabase/server";
 import {
   AVATAR_PALETTE,
   MONTHS_ES,
@@ -10,7 +13,7 @@ import {
 
 // Mapeo centralizado de filas de `children` (join rooms) al tipo MockKid
 // que renderiza KidsBoard. Los mocks de /kids se retiran en este spec.
-function childRowToMockKid(
+async function childRowToMockKid(
   row: {
     id: string;
     full_name: string;
@@ -20,7 +23,10 @@ function childRowToMockKid(
     room_name: string;
   },
   index: number,
-): MockKid {
+): Promise<MockKid> {
+  // Age is request-time data under cacheComponents (prerender would
+  // capture an unstable Date.now()).
+  await io();
   const [year, month, day] = row.birth_date.split("-").map(Number);
 
   const birth = new Date(year, month - 1, day);
@@ -56,8 +62,36 @@ function childRowToMockKid(
   };
 }
 
-export default async function KidsPage() {
-  const supabase = await createClient(await cookies());
+export default function KidsPage() {
+  return (
+    <AppShell>
+      <Suspense fallback={<KidsBoardFallback />}>
+        <KidsContent />
+      </Suspense>
+    </AppShell>
+  );
+}
+
+function KidsBoardFallback() {
+  return (
+    <div className="mx-auto w-full max-w-[880px] px-5 pb-20 pt-[34px] sm:px-10">
+      <p className="m-0 text-[14.5px] text-[#94887B]">Cargando…</p>
+    </div>
+  );
+}
+
+async function KidsContent() {
+  // Suspend prerender before any Supabase call: auth-js reads Date.now()
+  // internally (session expiry check), which the prerender detector flags.
+  await io();
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+
+  // Children data is staff-only: parents are bounced to the feed.
+  const role = await getUserRole(cookieStore);
+  if (role === "parent") {
+    redirect("/");
+  }
 
   const [kidsResult, roomsResult] = await Promise.all([
     supabase
@@ -79,8 +113,9 @@ export default async function KidsPage() {
   }
 
   const childrenRows = (kidsResult.data ?? []) as unknown as ChildRow[];
-  const kids: MockKid[] = childrenRows.map((row, index) =>
-    childRowToMockKid(
+  const kids: MockKid[] = await Promise.all(
+    childrenRows.map(async (row, index) =>
+      childRowToMockKid(
       {
         id: row.id,
         full_name: row.full_name,
@@ -91,6 +126,7 @@ export default async function KidsPage() {
       },
       index,
     ),
+    ),
   );
 
   // Los mocks de /kids se retiran en este spec (SPEC 10): la pantalla
@@ -99,10 +135,8 @@ export default async function KidsPage() {
   const rooms = roomsResult.data?.map((room) => room.name) ?? [];
 
   return (
-    <AppShell>
-      <div className="mx-auto w-full max-w-[880px] px-5 pb-20 pt-[34px] sm:px-10">
-        <KidsBoard kids={effectiveKids} rooms={rooms} />
-      </div>
-    </AppShell>
+    <div className="mx-auto w-full max-w-[880px] px-5 pb-20 pt-[34px] sm:px-10">
+      <KidsBoard kids={effectiveKids} rooms={rooms} />
+    </div>
   );
 }
