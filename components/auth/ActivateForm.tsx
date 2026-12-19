@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { FieldLabel } from "@/components/auth/FieldLabel";
 import { GradientButton } from "@/components/auth/GradientButton";
+import { createClient } from "@/utils/supabase/client";
 
 const INPUT_CLASSES =
   "mb-[18px] w-full rounded-[14px] border-[1.5px] bg-white px-[16px] py-[14px] text-[15px] text-[#3F362E] focus:outline-none placeholder:text-[#B6A99B]";
@@ -15,19 +16,60 @@ const ERROR_TEXT = "mt-[-10px] mb-[18px] text-[12.5px] font-bold text-[#D9583C]"
 
 interface FormErrors {
   code?: string;
-  email?: string;
   password?: string;
   confirm?: string;
 }
 
+const WELCOME_SECONDS = 10;
+
+function ActivationWelcome() {
+  const router = useRouter();
+  const [secondsLeft, setSecondsLeft] = useState(WELCOME_SECONDS);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) {
+      router.replace("/auth/login?activated=1");
+      return;
+    }
+    const timer = setTimeout(() => setSecondsLeft((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [secondsLeft, router]);
+
+  return (
+    <div className="text-center">
+      <div className="m-0 mb-[18px] font-(family-name:--font-fredoka) text-[30px] leading-[1.15] font-semibold text-[#3F362E]">
+        Te damos la bienvenida a OpenDayCare 🎉
+      </div>
+      <p className="m-0 mb-[22px] text-[15px] leading-[1.55] text-[#94887B]">
+        Tu cuenta quedó activa. En{" "}
+        <span className="font-extrabold text-[#3F362E]">{secondsLeft}</span>{" "}
+        {secondsLeft === 1 ? "segundo" : "segundos"} te llevamos a iniciar
+        sesión para ver el feed.
+      </p>
+      <div
+        aria-hidden
+        className="mx-auto mb-[22px] flex h-[74px] w-[74px] items-center justify-center rounded-full bg-[#CFEBD8] font-(family-name:--font-fredoka) text-[30px] font-bold text-[#3E9B6C]"
+      >
+        {secondsLeft}
+      </div>
+      <GradientButton
+        type="button"
+        onClick={() => router.replace("/auth/login?activated=1")}
+      >
+        Omitir e iniciar sesión
+      </GradientButton>
+    </div>
+  );
+}
+
 export function ActivateForm({
   initialCode,
+  inviteEmail,
 }: {
   initialCode: string;
+  inviteEmail: string;
 }) {
-  const router = useRouter();
   const [inviteCode, setInviteCode] = useState(initialCode);
-  const [inputEmail, setInputEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [authorized, setAuthorized] = useState(true);
@@ -45,11 +87,6 @@ export function ActivateForm({
 
     const nextErrors: FormErrors = {
       code: inviteCode.trim() ? undefined : "El código es requerido",
-      email: !inputEmail.trim()
-        ? "El email es requerido"
-        : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail.trim())
-          ? "Formato de email inválido"
-          : undefined,
       password:
         password.length < 6
           ? "La contraseña debe tener al menos 6 caracteres"
@@ -67,7 +104,7 @@ export function ActivateForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: inviteCode,
-          email: inputEmail,
+          email: inviteEmail,
           password,
         }),
       });
@@ -76,7 +113,10 @@ export function ActivateForm({
         throw new Error(data.error ?? "No se pudo activar la cuenta");
       }
       setSuccess(true);
-      router.replace("/auth/login?activated=1");
+      // signUp leaves an auto-session behind; drop it so the countdown ends
+      // on the login screen instead of the proxy bouncing straight to the feed.
+      const supabase = createClient();
+      await supabase.auth.signOut();
     } catch (error) {
       setApiError(
         error instanceof Error
@@ -89,21 +129,7 @@ export function ActivateForm({
   }
 
   if (success) {
-    return (
-      <div>
-        <div className="mb-[24px] flex gap-[11px] rounded-[14px] bg-[#CFEBD8] px-4 py-[13px]">
-          <span className="text-[13.5px] leading-[1.45] font-bold text-[#3E9B6C]">
-            Cuenta activada. Inicia sesión para ver el feed.
-          </span>
-        </div>
-        <Link
-          href="/auth/login"
-          className="font-extrabold text-[#C5503A] text-[15px]"
-        >
-          Ir a iniciar sesión →
-        </Link>
-      </div>
-    );
+    return <ActivationWelcome />;
   }
 
   return (
@@ -129,22 +155,6 @@ export function ActivateForm({
         className={`${errors.code ? INPUT_INVALID : INPUT_VALID} mb-[18px] font-(family-name:--font-fredoka) text-[18px] font-bold tracking-[3px]`}
       />
       {errors.code && <p className={ERROR_TEXT}>{errors.code}</p>}
-
-      <FieldLabel htmlFor="invite-email" className="mb-[8px]">
-        Email
-      </FieldLabel>
-      <input
-        id="invite-email"
-        type="email"
-        value={inputEmail}
-        onChange={(e) => {
-          setInputEmail(e.target.value);
-          clearErrorOnEdit("email");
-        }}
-        placeholder="correo@ejemplo.com"
-        className={`${errors.email ? INPUT_INVALID : INPUT_VALID} mb-[18px]`}
-      />
-      {errors.email && <p className={ERROR_TEXT}>{errors.email}</p>}
 
       <FieldLabel htmlFor="invite-password" className="mb-[8px]">
         Crear contraseña
