@@ -62,7 +62,9 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (isPublicPath) {
+  // /auth/activate-account must stay reachable while authenticated: revisiting
+  // an already-used invite link should show "link no activo", not bounce to the feed.
+  if (path === "/auth/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
