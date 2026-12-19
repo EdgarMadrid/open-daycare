@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FieldLabel } from "@/components/auth/FieldLabel";
 import { GradientButton } from "@/components/auth/GradientButton";
@@ -14,6 +13,8 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showCode, setShowCode] = useState(false);
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,10 +104,41 @@ export function LoginForm() {
 
       <p className="m-0 mt-[24px] text-center text-[14.5px] text-[#94887B]">
         ¿Te invitó la guardería?{" "}
-        <Link href="/auth/activate-account" className="font-extrabold text-[#C5503A]">
+        <button
+          type="button"
+          onClick={() => setShowCode((prev) => !prev)}
+          className="cursor-pointer border-none bg-transparent p-0 font-extrabold text-[#C5503A] text-[14.5px]"
+        >
           Activa tu cuenta
-        </Link>
+        </button>
       </p>
+
+      {showCode && (
+        <div className="mt-[18px] rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white px-[16px] py-[14px]">
+          <FieldLabel htmlFor="login-invite-code" className="mb-[8px]">
+            Código de invitación
+          </FieldLabel>
+          <input
+            id="login-invite-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="XXXXX"
+            maxLength={5}
+            className="mb-[12px] w-full rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white px-[16px] py-[14px] font-(family-name:--font-fredoka) text-[18px] font-bold tracking-[3px] text-[#3F362E] outline-none"
+          />
+          <GradientButton
+            type="button"
+            disabled={code.trim().length !== 5}
+            onClick={() =>
+              router.push(
+                `/auth/activate-account?code=${encodeURIComponent(code.trim().toUpperCase())}`,
+              )
+            }
+          >
+            Continuar
+          </GradientButton>
+        </div>
+      )}
     </div>
   );
 }
