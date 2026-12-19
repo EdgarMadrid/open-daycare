@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { AuthActivateScreen } from "@/components/auth/AuthActivateScreen";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { io } from "next/cache";
 import type { InviteData } from "@/components/auth/AuthActivateScreen";
 
 export default async function ActivateAccountPage({
@@ -7,6 +9,21 @@ export default async function ActivateAccountPage({
 }: {
   searchParams: Promise<{ code?: string }>;
 }) {
+  return (
+    <Suspense fallback={null}>
+      <ActivateContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ActivateContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string }>;
+}) {
+  // Suspend prerender before DB/auth reads (auth-js reads Date.now()
+  // internally, which the prerender detector flags).
+  await io();
   const { code } = await searchParams;
   const trimmedCode = code?.trim().toUpperCase() ?? "";
 

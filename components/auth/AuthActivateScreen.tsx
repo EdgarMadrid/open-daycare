@@ -40,8 +40,15 @@ export function AuthActivateScreen({
               {INVALID_MESSAGES[invalidCode] ?? INVALID_MESSAGES.invalid}
             </span>
           </div>
-          <p className="mt-[18px] m-0 text-[14.5px] text-[#94887B]">
-            Solicita a la guardería un nuevo enlace de invitación.
+          <p className="m-0 mt-[18px] text-[14.5px] text-[#94887B]">
+            Solicita a la guardería un nuevo enlace de invitación o{" "}
+            <a
+              href="/auth/login"
+              className="font-semibold text-[#D9583C] underline underline-offset-2"
+            >
+              inicia sesión
+            </a>
+            .
           </p>
         </div>
       </main>

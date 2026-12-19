@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   const { data: invitation, error: invitationError } = await admin
     .from("invitations")
     .select(
-      "id, child_id, full_name, email, relationship, status, expires_at",
+      "id, child_id, full_name, email, relationship, status, expires_at, child:children(room:rooms(daycare_id))",
     )
     .eq("code", code)
     .single();
@@ -89,8 +89,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Create the auth user (role parent + full_name via raw_user_meta_data;
-  // the handle_new_user trigger builds the profile row).
+  const childRaw = Array.isArray(invitation.child)
+    ? invitation.child[0]
+    : invitation.child;
+  const roomRaw = childRaw?.room as
+    | { daycare_id: string }
+    | { daycare_id: string }[]
+    | null;
+  const room = Array.isArray(roomRaw) ? roomRaw[0] : roomRaw;
+  const daycareId = room?.daycare_id ?? "";
+
+  // Create the auth user (role parent + full_name + daycare_id via
+  // raw_user_meta_data; the handle_new_user trigger builds the profile row).
   const { data: signUp, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
@@ -98,6 +108,7 @@ export async function POST(request: NextRequest) {
       data: {
         role: "parent",
         full_name: invitation.full_name,
+        daycare_id: daycareId,
       },
     },
   });
