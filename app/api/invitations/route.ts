@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { Resend } from "resend";
 import { createClient } from "@/utils/supabase/server";
+import { createAdminClient } from "@/utils/supabase/admin";
 import { generateInvitationCode, invitationExpiryDate } from "@/utils/invitation-code";
 import { renderInvitationEmail } from "@/utils/email/invitation-template";
 
@@ -122,8 +123,10 @@ export async function POST(request: NextRequest) {
     });
     if (emailError) throw emailError;
   } catch {
-    // Keep the invitation but report the email failure; staff can retry from the modal.
-    await supabase.from("invitations").delete().eq("id", invitationId);
+    // The invitation row is useless without the email: delete it with the
+    // admin client (RLS has no DELETE policy for the session client).
+    const admin = createAdminClient();
+    await admin.from("invitations").delete().eq("id", invitationId);
     return NextResponse.json(
       { error: "No se pudo enviar el correo de invitación" },
       { status: 502 },
