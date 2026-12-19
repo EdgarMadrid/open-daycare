@@ -43,3 +43,22 @@ create policy "parent_children_select_authenticated"
   on public.parent_children for select to authenticated using (true);
 create policy "parent_children_insert_authenticated"
   on public.parent_children for insert to authenticated with check (true);
+
+-- El flujo de activación (SPEC 11) cierra la invitación (accepted/expired).
+create policy "invitations_update_authenticated"
+  on public.invitations for update to authenticated
+  using (true)
+  with check (true);
+
+-- Expiración perezosa: marca como expired toda invitación pendiente vencida.
+-- SECURITY DEFINER para evaluar now() del Postgres y bypasea RLS al actualizar.
+create or replace function public.expire_stale_invitations()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.invitations
+  set status = 'expired'
+  where status = 'pending' and expires_at < now();
+$$;
