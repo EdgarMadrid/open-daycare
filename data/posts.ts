@@ -1,6 +1,6 @@
 // View model compartido del feed (SPEC 12). Reemplaza el rol de mock-posts en
 // el home; los mocks permanecen para las pantallas aún no migradas.
-import type { PostType } from "@/data/mock-posts";
+import type { PostType } from "@/data/post-type";
 
 export interface PostPhotoVM {
   id: string;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNewPost } from "@/components/feed/NewPostContext";
 import { Icon } from "@/components/ui/Icon";
 import { createClient } from "@/utils/supabase/client";
-import type { PostType } from "@/data/mock-posts";
+import type { PostType } from "@/data/post-type";
 
 // Pills de TIPO: colores base exactos del mockup crear-publicacion.dc.html;
 // estado activo = variante sólida (bg = dot, texto blanco) + borde #3F362E.

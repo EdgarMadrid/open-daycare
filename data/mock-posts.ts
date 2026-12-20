@@ -1,13 +1,5 @@
 import type { MockKid } from "@/data/mock-kids";
-
-export type PostType =
-  | "achievement"
-  | "activity"
-  | "announcement"
-  | "meal"
-  | "nap"
-  | "mood"
-  | "photo";
+import type { PostType } from "@/data/post-type";
 
 export interface MockPost {
   id: string;
