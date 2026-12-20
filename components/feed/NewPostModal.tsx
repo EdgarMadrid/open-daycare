@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNewPost } from "@/components/feed/NewPostContext";
 import { Icon } from "@/components/ui/Icon";
-import { MOCK_KIDS } from "@/data/mock-kids";
-import type { NewPostInput, PostType } from "@/data/mock-posts";
+import { createClient } from "@/utils/supabase/client";
+import type { PostType } from "@/data/mock-posts";
 
 // Pills de TIPO: colores base exactos del mockup crear-publicacion.dc.html;
 // estado activo = variante sólida (bg = dot, texto blanco) + borde #3F362E.
@@ -25,6 +25,20 @@ const POST_TYPE_OPTIONS: Array<{
 ];
 
 const MAX_PHOTOS = 4;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+interface KidOption {
+  id: string;
+  fullName: string;
+  roomName: string | null;
+}
+
+interface RoomOption {
+  id: string;
+  name: string;
+}
+
+import type { PostViewModel } from "@/data/posts";
 
 interface SectionLabelProps {
   children: string;
@@ -38,20 +52,53 @@ function SectionLabel({ children }: SectionLabelProps) {
   );
 }
 
-interface NewPostModalProps {
-  onSubmit: (input: NewPostInput) => void;
-}
-
-export function NewPostModal({ onSubmit }: NewPostModalProps) {
+export function NewPostModal() {
   const { closeModal } = useNewPost();
+  const [kids, setKids] = useState<KidOption[]>([]);
+  const [rooms, setRooms] = useState<RoomOption[]>([]);
+  const [loadingPeople, setLoadingPeople] = useState(true);
   const [selectedKidIds, setSelectedKidIds] = useState<string[]>([]);
-  const [wholeRoom, setWholeRoom] = useState(false);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [type, setType] = useState<PostType>("meal");
   const [text, setText] = useState("");
-  const [photoCount, setPhotoCount] = useState(0);
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [kidError, setKidError] = useState(false);
   const [textError, setTextError] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Carga lazy de children/rooms al abrir el modal (datos reales).
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const supabase = createClient();
+      const [{ data: kidsData }, { data: roomsData }] = await Promise.all([
+        supabase
+          .from("children")
+          .select("id, full_name, rooms(name)")
+          .order("created_at", { ascending: true }),
+        supabase.from("rooms").select("id, name").order("created_at", { ascending: true }),
+      ]);
+      if (cancelled) return;
+      setKids(
+        (kidsData ?? []).map((kid) => ({
+          id: kid.id,
+          fullName: kid.full_name,
+          roomName: ((kid.rooms as unknown as { name: string } | null)?.name) ?? null,
+        })),
+      );
+      setRooms(roomsData ?? []);
+      setLoadingPeople(false);
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Cierre con Esc + foco atrapado dentro del modal.
   useEffect(() => {
@@ -63,28 +110,101 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [closeModal]);
 
-  function toggleKid(kidId: string) {
+  // Revoca las object URLs al desmontar.
+  useEffect(
+    () => () => {
+      setPreviews((urls) => {
+        urls.forEach((url) => URL.revokeObjectURL(url));
+        return [];
+      });
+    },
+    [],
+  );
+
+  const toggleKid = useCallback((kidId: string) => {
     setKidError(false);
-    setWholeRoom(false);
+    setApiError(null);
+    setSelectedRoomId(null);
     setSelectedKidIds((prev) =>
       prev.includes(kidId) ? prev.filter((id) => id !== kidId) : [...prev, kidId],
     );
-  }
+  }, []);
 
-  function toggleWholeRoom() {
+  const toggleRoom = useCallback((roomId: string) => {
     setKidError(false);
-    setWholeRoom((prev) => !prev);
+    setApiError(null);
     setSelectedKidIds([]);
-  }
+    setSelectedRoomId((prev) => (prev === roomId ? null : roomId));
+  }, []);
 
-  function handleSubmit() {
-    const invalidKids = selectedKidIds.length === 0 && !wholeRoom;
+  const addFiles = useCallback(
+    (chosen: FileList | null) => {
+      setPhotoError(null);
+      if (!chosen || chosen.length === 0) return;
+      const accepted: File[] = [];
+      for (const file of chosen) {
+        if (files.length + accepted.length >= MAX_PHOTOS) {
+          setPhotoError(`Máximo ${MAX_PHOTOS} fotos`);
+          break;
+        }
+        const validType = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+        if (!validType) {
+          setPhotoError("Las fotos deben ser jpg, png o webp");
+          continue;
+        }
+        if (file.size > MAX_PHOTO_BYTES) {
+          setPhotoError("Cada foto debe pesar hasta 5MB");
+          continue;
+        }
+        accepted.push(file);
+      }
+      if (accepted.length === 0) return;
+      setFiles((prev) => [...prev, ...accepted]);
+      setPreviews((prev) => [...prev, ...accepted.map((file) => URL.createObjectURL(file))]);
+    },
+    [files.length],
+  );
+
+  const removeFile = useCallback((index: number) => {
+    setPreviews((prev) => {
+      URL.revokeObjectURL(prev[index]);
+      return prev.filter((_, i) => i !== index);
+    });
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  }, []);
+
+  const { publishRef } = useNewPost();
+
+  async function handleSubmit() {
+    const invalidKids = selectedKidIds.length === 0 && !selectedRoomId;
     const invalidText = text.trim() === "";
     setKidError(invalidKids);
     setTextError(invalidText);
-    if (invalidKids || invalidText) return;
+    setApiError(null);
+    if (invalidKids || invalidText || publishing) return;
 
-    onSubmit({ kidIds: selectedKidIds, wholeRoom, type, text, photoCount });
+    setPublishing(true);
+    try {
+      const formData = new FormData();
+      formData.set("type", type);
+      formData.set("body", text.trim());
+      selectedKidIds.forEach((id) => formData.append("childIds", id));
+      if (selectedRoomId) formData.set("roomId", selectedRoomId);
+      files.forEach((file) => formData.append("photos", file));
+
+      const response = await fetch("/api/posts", { method: "POST", body: formData });
+      const payload = (await response.json()) as { post?: unknown; error?: string };
+      if (!response.ok || !payload.post) {
+        setApiError(payload.error ?? "No se pudo publicar");
+        return;
+      }
+      publishRef.current?.(payload.post as PostViewModel);
+      closeModal();
+    } catch {
+      setApiError("No se pudo conectar con el servidor");
+    } finally {
+      setPublishing(false);
+    }
   }
 
   return (
@@ -112,8 +232,12 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
           <button
             type="button"
             onClick={handleSubmit}
-            className="text-[15px] font-extrabold text-[#D9583C]"
+            disabled={publishing}
+            className="flex items-center gap-2 text-[15px] font-extrabold text-[#D9583C] disabled:opacity-60"
           >
+            {publishing && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#D9583C] border-t-transparent" />
+            )}
             Publicar
           </button>
         </div>
@@ -123,40 +247,51 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
           <div
             className={`mb-[22px] flex flex-wrap gap-[9px] ${kidError ? "rounded-[14px] ring-2 ring-red-400" : ""}`}
           >
-            {MOCK_KIDS.map((kid) => {
-              const active = selectedKidIds.includes(kid.id);
+            {loadingPeople ? (
+              <span className="px-2 py-2 text-sm text-[#94887B]">Cargando niños…</span>
+            ) : (
+              kids.map((kid) => {
+                const active = selectedKidIds.includes(kid.id);
+                const initials = kid.fullName.trim().split(/\s+/)[0]?.charAt(0).toUpperCase() ?? "·";
+                return (
+                  <button
+                    key={kid.id}
+                    type="button"
+                    onClick={() => toggleKid(kid.id)}
+                    className={`flex items-center gap-2 rounded-full border-[1.5px] py-[6px] pl-[6px] pr-[14px] text-sm font-bold ${
+                      active
+                        ? "border-[#3F362E] bg-[#3F362E] text-white"
+                        : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
+                    }`}
+                  >
+                    <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full font-(family-name:--font-fredoka) text-[13px] font-semibold"
+                      style={{ background: "#EFE6D8", color: "#6E6359" }}
+                    >
+                      {initials}
+                    </span>
+                    {kid.fullName.trim().split(/\s+/)[0]}
+                  </button>
+                );
+              })
+            )}
+            {rooms.map((room) => {
+              const active = selectedRoomId === room.id;
               return (
                 <button
-                  key={kid.id}
+                  key={room.id}
                   type="button"
-                  onClick={() => toggleKid(kid.id)}
-                  className={`flex items-center gap-2 rounded-full border-[1.5px] py-[6px] pl-[6px] pr-[14px] text-sm font-bold ${
+                  onClick={() => toggleRoom(room.id)}
+                  className={`flex items-center gap-2 rounded-full border-[1.5px] px-4 py-[6px] text-sm font-bold ${
                     active
                       ? "border-[#3F362E] bg-[#3F362E] text-white"
                       : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
                   }`}
                 >
-                  <span
-                    className="flex h-[26px] w-[26px] items-center justify-center rounded-full font-(family-name:--font-fredoka) text-[13px] font-semibold"
-                    style={{ background: kid.avatarColor, color: kid.avatarTextColor }}
-                  >
-                    {kid.initials}
-                  </span>
-                  {kid.firstName}
+                  <Icon name="megaphone" size={15} />
+                  {room.name}
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={toggleWholeRoom}
-              className={`rounded-full border-[1.5px] px-4 py-[6px] text-sm font-bold ${
-                wholeRoom
-                  ? "border-[#3F362E] bg-[#3F362E] text-white"
-                  : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
-              }`}
-            >
-              Toda la sala
-            </button>
           </div>
           {kidError && (
             <p className="-mt-[14px] mb-[14px] text-[13px] font-bold text-red-500">
@@ -206,19 +341,39 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
           )}
 
           <SectionLabel>FOTOS</SectionLabel>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(event) => {
+              addFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
           <div className="flex flex-wrap gap-3">
-            {Array.from({ length: photoCount }).map((_, index) => (
+            {previews.map((preview, index) => (
               <div
-                key={index}
-                className="flex h-24 w-24 items-center justify-center rounded-[14px] border border-[#ECE0D0] bg-[#F4ECE1] text-[#CBB89F]"
+                key={preview}
+                className="relative h-24 w-24 overflow-hidden rounded-[14px] border border-[#ECE0D0]"
               >
-                <Icon name="image" size={26} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={preview} alt={`Foto ${index + 1}`} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeFile(index)}
+                  aria-label="Quitar foto"
+                  className="absolute right-1 top-1 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-black/60 text-white"
+                >
+                  <Icon name="x" size={12} />
+                </button>
               </div>
             ))}
-            {photoCount < MAX_PHOTOS && (
+            {files.length < MAX_PHOTOS && (
               <button
                 type="button"
-                onClick={() => setPhotoCount((count) => count + 1)}
+                onClick={() => fileInputRef.current?.click()}
                 className="flex h-24 w-24 flex-col items-center justify-center gap-[6px] rounded-[14px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290]"
               >
                 <Icon name="plus" size={22} className="text-[#C5503A]" />
@@ -226,6 +381,15 @@ export function NewPostModal({ onSubmit }: NewPostModalProps) {
               </button>
             )}
           </div>
+          {photoError && (
+            <p className="mt-2 text-[13px] font-bold text-red-500">{photoError}</p>
+          )}
+
+          {apiError && (
+            <p className="mt-4 rounded-[14px] border border-red-300 bg-red-50 px-4 py-3 text-[13.5px] font-bold text-red-600">
+              {apiError}
+            </p>
+          )}
         </div>
       </div>
     </div>

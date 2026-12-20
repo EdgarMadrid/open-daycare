@@ -9,13 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { NewPostModal } from "@/components/feed/NewPostModal";
-import type { NewPostInput } from "@/data/mock-posts";
+import type { PostViewModel } from "@/data/posts";
 
 interface NewPostContextValue {
   open: boolean;
   openModal: () => void;
   closeModal: () => void;
-  registerPublish: (publish: (input: NewPostInput) => void) => () => void;
+  publishRef: React.RefObject<((post: PostViewModel) => void) | null>;
 }
 
 const NewPostContext = createContext<NewPostContextValue | null>(null);
@@ -34,35 +34,16 @@ interface NewPostProviderProps {
 
 export function NewPostProvider({ children }: NewPostProviderProps) {
   const [open, setOpen] = useState(false);
-  const publishRef = useRef<((input: NewPostInput) => void) | null>(null);
+  const publishRef = useRef<((post: PostViewModel) => void) | null>(null);
   const openModal = useCallback(() => setOpen(true), []);
   const closeModal = useCallback(() => setOpen(false), []);
 
-  // FeedList (u otra página) registra el handler que consume el post publicado.
-  const registerPublish = useCallback(
-    (publish: (input: NewPostInput) => void) => {
-      publishRef.current = publish;
-      return () => {
-        if (publishRef.current === publish) publishRef.current = null;
-      };
-    },
-    [],
-  );
-
-  const handlePublish = useCallback(
-    (input: NewPostInput) => {
-      publishRef.current?.(input);
-      setOpen(false);
-    },
-    [],
-  );
+  const value = { open, openModal, closeModal, publishRef };
 
   return (
-    <NewPostContext.Provider
-      value={{ open, openModal, closeModal, registerPublish }}
-    >
+    <NewPostContext.Provider value={value}>
       {children}
-      {open && <NewPostModal onSubmit={handlePublish} />}
+      {open && <NewPostModal />}
     </NewPostContext.Provider>
   );
 }
