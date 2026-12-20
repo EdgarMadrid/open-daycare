@@ -1,4 +1,4 @@
-import type { PostType } from "@/data/mock-posts";
+import type { PostType } from "@/data/post-type";
 
 export const POST_TYPE_STYLES: Record<
   PostType,

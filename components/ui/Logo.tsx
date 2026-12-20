@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "./Icon";
 
 interface LogoProps {
@@ -8,7 +9,7 @@ interface LogoProps {
 
 export function Logo({ title = "OpenDayCare", subtitle = "Sala Soles", href = "/" }: LogoProps) {
   return (
-    <a href={href} className="flex items-center gap-[11px] px-2 pb-[22px] pt-1">
+    <Link href={href} className="flex items-center gap-[11px] px-2 pb-[22px] pt-1">
       <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-[linear-gradient(155deg,#F8C3A8,#F2937A)]">
         <Icon name="sun" size={21} className="text-white" strokeWidth={2.2} />
       </span>
@@ -18,6 +19,6 @@ export function Logo({ title = "OpenDayCare", subtitle = "Sala Soles", href = "/
         </span>
         <span className="mt-[2px] block text-[11.5px] text-[#A89A8B]">{subtitle}</span>
       </span>
-    </a>
+    </Link>
   );
 }
