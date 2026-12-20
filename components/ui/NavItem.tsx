@@ -1,4 +1,5 @@
 import type { IconName } from "./Icon";
+import Link from "next/link";
 import { Icon } from "./Icon";
 
 interface NavItemProps {
@@ -10,7 +11,7 @@ interface NavItemProps {
 
 export function NavItem({ icon, label, href, active = false }: NavItemProps) {
   return (
-    <a
+    <Link
       href={href}
       className={`flex items-center gap-3 rounded-xl px-3 py-[11px] text-[14.5px] ${
         active
@@ -20,6 +21,6 @@ export function NavItem({ icon, label, href, active = false }: NavItemProps) {
     >
       <Icon name={icon} size={19} />
       {label}
-    </a>
+    </Link>
   );
 }
