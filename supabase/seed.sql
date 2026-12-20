@@ -51,3 +51,35 @@ values (
   now(), now(), now()
 )
 on conflict do nothing;
+
+-- SPEC 12 — posts de ejemplo del staff de prueba (idempotentes por id fijo).
+-- Los niños se resuelven por full_name (los kids del seed de SPEC 10 se crearon
+-- vía la app, sin UUIDs fijos). El post de ejemplo con foto se crea manualmente
+-- una sola vez (ver supabase/README.md).
+-- El autor se resuelve dinámicamente: el staff de prueba real es
+-- 00000000-…0011 (Edgar Junior Madrid Julio), no el …0010 del seed inicial.
+insert into public.posts (id, author_id, room_id, type, title, body)
+values
+  ('00000000-0000-0000-0000-000000000101',
+   '00000000-0000-0000-0000-000000000011',
+   '00000000-0000-0000-0000-000000000011',
+   'announcement',
+   'Anuncio de la sala Soles',
+   '¡Bienvenidos a la nueva sala Soles! Esta semana empezamos con proyecto de colores. Recuerden traer una muda de ropa extra el viernes.'),
+  ('00000000-0000-0000-0000-000000000102',
+   '00000000-0000-0000-0000-000000000011',
+   null,
+   'meal',
+   null,
+   'Hoy preparamos pizza integral en la actividad de cocina. ¡Lucía y Fraid amasaron la masa solos y quedó riquísima!')
+on conflict (id) do nothing;
+
+-- Etiquetas del post de actividad (solo si los niños existen).
+insert into public.post_children (post_id, child_id)
+select '00000000-0000-0000-0000-000000000102', c.id
+from public.children c
+where c.full_name in ('Lucía Vargas', 'Fraid Smith Madrid Marquez')
+  and not exists (
+    select 1 from public.post_children pc
+    where pc.post_id = '00000000-0000-0000-0000-000000000102' and pc.child_id = c.id
+  );
