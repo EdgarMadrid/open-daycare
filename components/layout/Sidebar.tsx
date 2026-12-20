@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import type { ViewerProfile } from "@/utils/profile";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
@@ -26,34 +27,35 @@ const NAV_ITEMS: Array<{
 
 interface SidebarProps {
   onNavigate?: () => void;
-  active?: NavActiveItem;
+  profile: ViewerProfile | null;
 }
 
-export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
+export function Sidebar({ onNavigate, profile }: SidebarProps) {
   const { openModal } = useNewPost();
   const router = useRouter();
+  const pathname = usePathname();
   const [signingOut, setSigningOut] = useState(false);
-  const [userName, setUserName] = useState<string | null>(null);
-  const [userInitial, setUserInitial] = useState("C");
-  const [userRole, setUserRole] = useState<string | null>(null);
-  const [userDaycare, setUserDaycare] = useState<string | null>(null);
 
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
-      const { data: profile } = await supabase
-        .from("users")
-        .select("full_name, role, daycare_id, daycares(name)")
-        .eq("id", user.id)
-        .single();
-      const name = profile?.full_name ?? user.email?.split("@")[0] ?? "Usuario";
-      setUserName(name);
-      setUserInitial(name.charAt(0).toUpperCase());
-      setUserRole(profile?.role ?? null);
-      setUserDaycare(profile?.daycares?.[0]?.name ?? null);
-    });
-  }, []);
+  const activeItem: NavActiveItem = pathname.startsWith("/kids")
+    ? "kids"
+    : pathname.startsWith("/avisos")
+      ? "notices"
+      : pathname.startsWith("/mi-cuenta")
+        ? "account"
+        : "feed";
+
+  const name = profile?.name ?? "Cargando…";
+  const initial = profile?.initial ?? "C";
+  const meta =
+    [
+      profile?.role
+        ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
+        : null,
+      profile?.daycareName ?? null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "\u00A0";
+
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
@@ -74,25 +76,16 @@ export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
             icon={item.icon}
             label={item.label}
             href={item.href}
-            active={item.id === active}
+            active={item.id === activeItem}
           />
         ))}
       </nav>
       <div className="mt-[10px] border-t border-[#ECE0D0] pt-[14px]">
         <div className="flex items-center gap-[11px] px-2 py-[6px]">
-          <Avatar initials={userInitial} bg="#F2937A" text="#FFFFFF" />
+          <Avatar initials={initial} bg="#F2937A" text="#FFFFFF" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-extrabold text-[#3F362E]">
-              {userName ?? "Cargando…"}
-            </div>
-            <div className="text-xs text-[#A89A8B]">
-              {[
-                userRole ? userRole.charAt(0).toUpperCase() + userRole.slice(1) : null,
-                userDaycare,
-              ]
-                .filter(Boolean)
-                .join(" · ") || "\u00A0"}
-            </div>
+            <div className="text-sm font-extrabold text-[#3F362E]">{name}</div>
+            <div className="text-xs text-[#A89A8B]">{meta}</div>
           </div>
           <button
             type="button"
@@ -100,8 +93,14 @@ export function Sidebar({ onNavigate, active = "feed" }: SidebarProps) {
             disabled={signingOut}
             onClick={async () => {
               setSigningOut(true);
-              await createClient().auth.signOut();
-              router.replace("/auth/login");
+              try {
+                await createClient().auth.signOut();
+                router.replace("/auth/login");
+              } catch (error) {
+                console.error("sign out", error);
+              } finally {
+                setSigningOut(false);
+              }
             }}
             className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B] disabled:opacity-60"
           >

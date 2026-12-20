@@ -1,0 +1,12 @@
+import { ViewerProfile, getViewerProfile } from "@/utils/profile";
+import { Sidebar } from "./Sidebar";
+
+// Server component: resuelve el perfil del usuario en el servidor y lo pasa
+// como props al Sidebar client. Lee cookies, así que vive tras un límite de
+// Suspense (AppShell lo envuelve).
+export async function ViewerSidebar() {
+  const profile = await getViewerProfile();
+  return <Sidebar profile={profile} />;
+}
+
+export type { ViewerProfile };
