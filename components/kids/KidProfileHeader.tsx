@@ -25,12 +25,12 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
           {kid.ageLabel} · Sala {kid.room}
         </p>
       </div>
-      <a
+      <Link
         href="/agregar-nino"
         className="flex-none rounded-xl border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-4 py-[9px] text-[14px] font-bold text-[#6E6359]"
       >
         Editar
-      </a>
+      </Link>
     </div>
   );
 }

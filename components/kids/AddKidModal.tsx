@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { NewKidInput } from "@/data/mock-kids";
 
@@ -8,6 +8,7 @@ interface AddKidModalProps {
   open: boolean;
   rooms: string[];
   saving: boolean;
+  apiError?: string;
   onClose: () => void;
   onSaved: (input: NewKidInput) => void;
 }
@@ -67,16 +68,23 @@ function validateBirthDate(value: string): string | undefined {
   return undefined;
 }
 
-export function AddKidModal({ open, rooms, saving, onClose, onSaved }: AddKidModalProps) {
+export function AddKidModal({
+  open,
+  rooms,
+  saving,
+  apiError,
+  onClose,
+  onSaved,
+}: AddKidModalProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const close = () => {
+  const close = useCallback(() => {
     setForm(EMPTY_FORM);
     setErrors({});
     onClose();
-  };
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -86,8 +94,7 @@ export function AddKidModal({ open, rooms, saving, onClose, onSaved }: AddKidMod
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onClose]);
+  }, [open, close]);
 
   const clearErrorOnEdit = (field: keyof FormErrors) => {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -139,6 +146,20 @@ export function AddKidModal({ open, rooms, saving, onClose, onSaved }: AddKidMod
         </div>
 
         <div className="px-[26px] py-6">
+          {apiError && (
+            <div className="mb-5 flex gap-[11px] rounded-[14px] bg-[#FBEAE6] px-4 py-[13px]">
+              <Icon
+                name="info"
+                size={20}
+                strokeWidth={2}
+                className="mt-px flex-none text-[#D9583C]"
+              />
+              <span className="text-[13.5px] font-bold leading-[1.45] text-[#D9583C]">
+                {apiError}
+              </span>
+            </div>
+          )}
+
           <label className={labelClass} htmlFor="add-kid-name">
             NOMBRE COMPLETO
           </label>

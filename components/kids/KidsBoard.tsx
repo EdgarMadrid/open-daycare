@@ -20,6 +20,7 @@ export function KidsBoard({ kids: initialKids, rooms }: KidsBoardProps) {
   const [kids, setKids] = useState(initialKids);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [apiError, setApiError] = useState<string | undefined>();
 
   return (
     <>
@@ -29,9 +30,14 @@ export function KidsBoard({ kids: initialKids, rooms }: KidsBoardProps) {
         open={modalOpen}
         rooms={rooms}
         saving={saving}
-        onClose={() => setModalOpen(false)}
+        apiError={apiError}
+        onClose={() => {
+          setApiError(undefined);
+          setModalOpen(false);
+        }}
         onSaved={async (input) => {
           setSaving(true);
+          setApiError(undefined);
           try {
             const response = await fetch("/api/kids", {
               method: "POST",
@@ -40,7 +46,7 @@ export function KidsBoard({ kids: initialKids, rooms }: KidsBoardProps) {
             });
             if (!response.ok) {
               const { error } = (await response.json()) as { error?: string };
-              alert(error ?? "No se pudo guardar el niño");
+              setApiError(error ?? "No se pudo guardar el niño");
               return;
             }
             const { child } = (await response.json()) as KidCreatedResponse;
@@ -49,6 +55,8 @@ export function KidsBoard({ kids: initialKids, rooms }: KidsBoardProps) {
               { ...buildMockKid(input, prev), id: child.id },
             ]);
             setModalOpen(false);
+          } catch {
+            setApiError("No se pudo guardar el niño");
           } finally {
             setSaving(false);
           }
