@@ -3,30 +3,67 @@
 import { useEffect, useState } from "react";
 import { PostCard } from "@/components/feed/PostCard";
 import { useNewPost } from "@/components/feed/NewPostContext";
-import { MOCK_KIDS } from "@/data/mock-kids";
-import { MOCK_POSTS, buildMockPost, type MockPost, type NewPostInput } from "@/data/mock-posts";
+import type { PostViewModel } from "@/data/posts";
 
-const KIDS_BY_ID: Record<string, (typeof MOCK_KIDS)[number]> = Object.fromEntries(
-  MOCK_KIDS.map((kid) => [kid.id, kid]),
-);
+interface FeedListProps {
+  initialPosts: PostViewModel[];
+  initialHasMore: boolean;
+}
 
-export function FeedList() {
-  const [posts, setPosts] = useState<MockPost[]>(MOCK_POSTS);
-  const { registerPublish } = useNewPost();
+export function FeedList({ initialPosts, initialHasMore }: FeedListProps) {
+  const [posts, setPosts] = useState<PostViewModel[]>(initialPosts);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const { publishRef } = useNewPost();
 
-  useEffect(
-    () =>
-      registerPublish((input: NewPostInput) => {
-        setPosts((prev) => [buildMockPost(input, KIDS_BY_ID), ...prev]);
-      }),
-    [registerPublish],
-  );
+  // El post publicado se agrega al tope del feed (sin recargar).
+  useEffect(() => {
+    publishRef.current = (post: PostViewModel) => {
+      setPosts((prev) => [post, ...prev]);
+    };
+    return () => {
+      if (publishRef.current) publishRef.current = null;
+    };
+  }, [publishRef]);
+
+  async function loadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const response = await fetch(`/api/posts?limit=20&offset=${posts.length}`);
+      const payload = (await response.json()) as {
+        posts?: PostViewModel[];
+        hasMore?: boolean;
+      };
+      if (payload.posts) {
+        setPosts((prev) => [...prev, ...payload.posts!]);
+        setHasMore(payload.hasMore ?? false);
+      }
+    } catch {
+      // Sin retry automático; el botón queda disponible.
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
+      {hasMore && (
+        <button
+          type="button"
+          onClick={loadMore}
+          disabled={loadingMore}
+          className="mx-auto flex items-center gap-2 rounded-full border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-6 py-[10px] text-[14px] font-extrabold text-[#6E6359] disabled:opacity-60"
+        >
+          {loadingMore && (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#6E6359] border-t-transparent" />
+          )}
+          Cargar más
+        </button>
+      )}
     </div>
   );
 }
