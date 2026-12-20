@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -38,7 +39,12 @@ export function NewPostProvider({ children }: NewPostProviderProps) {
   const openModal = useCallback(() => setOpen(true), []);
   const closeModal = useCallback(() => setOpen(false), []);
 
-  const value = { open, openModal, closeModal, publishRef };
+  const value = useMemo(() => ({ open, openModal, closeModal, publishRef }), [
+    open,
+    openModal,
+    closeModal,
+    publishRef,
+  ]);
 
   return (
     <NewPostContext.Provider value={value}>

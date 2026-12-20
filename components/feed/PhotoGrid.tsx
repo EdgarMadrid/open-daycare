@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
 import type { PostPhotoVM } from "@/data/posts";
 
@@ -98,19 +99,19 @@ function CarouselTrack({
       {photos.map((photo, slide) => (
         <div
           key={photo.id}
-          className="flex h-full w-full flex-none items-center justify-center"
+          className="relative flex h-full w-full flex-none items-center justify-center"
           onClick={(event) => {
             event.stopPropagation();
             onPhotoClick?.(slide);
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={photo.url}
             alt=""
+            fill
             draggable={false}
             loading="lazy"
-            className="h-full w-full rounded-[16px] object-cover"
+            className="rounded-[16px] object-cover"
           />
         </div>
       ))}
@@ -189,7 +190,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
     );
   }
 
-  const gridClass = photos.length === 2 ? "grid grid-cols-2" : "grid grid-cols-2";
+  const gridClass = "grid grid-cols-2";
 
   return (
     <>
@@ -198,10 +199,9 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
           <button
             type="button"
             onClick={() => setOpenIndex(0)}
-            className="row-span-2 h-[260px] overflow-hidden rounded-[16px]"
+            className="relative row-span-2 h-[260px] overflow-hidden rounded-[16px]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photos[0].url} alt="" className="h-full w-full object-cover" />
+            <Image src={photos[0].url} alt="" fill className="object-cover" />
           </button>
         ) : null}
         {photos
@@ -215,15 +215,15 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
                 onClick={() => setOpenIndex(realIndex)}
                 className={
                   photos.length === 1
-                    ? "h-[300px] overflow-hidden rounded-[16px]"
-                    : "h-[148px] overflow-hidden rounded-[16px]"
+                    ? "relative h-[300px] overflow-hidden rounded-[16px]"
+                    : "relative h-[148px] overflow-hidden rounded-[16px]"
                 }
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={photo.url}
                   alt=""
-                  className="h-full w-full object-cover"
+                  fill
+                  className="object-cover"
                   loading="lazy"
                 />
               </button>
@@ -367,13 +367,13 @@ export function PhotoViewer({ photos, index, alt, onClose, onNavigate }: PhotoVi
         onClick={(event) => event.stopPropagation()}
       >
         {photos.map((photo, slide) => (
-          <div key={photo.id} className="flex h-full w-full flex-none items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div key={photo.id} className="relative flex h-full w-full flex-none items-center justify-center">
+            <Image
               src={photo.url}
               alt={slide === current ? alt : ""}
+              fill
               draggable={false}
-              className="max-h-full max-w-full rounded-lg object-contain"
+              className="rounded-lg object-contain"
             />
           </div>
         ))}
