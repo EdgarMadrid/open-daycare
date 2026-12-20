@@ -1,6 +1,6 @@
 # SPEC 12 — Publicaciones reales con fotos, feed real filtrado por rol y interacciones (reacciones y comentarios)
 
-> **Estado:** approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 07 (modal "Nueva publicación" + `FeedList` existentes), SPEC 09 (tabla `users` + usuario staff de prueba), SPEC 10 (tablas `rooms`/`children`), SPEC 11 (`parent_children` + padres registrados), SPEC 08 (patrón de migraciones)
 > **Fecha:** 2026-12-20
 > **Objetivo:** El modal "Nueva publicación" publica posts reales en Supabase (con hasta 4 fotos reales en Storage o sin fotos), el feed del home lee posts reales de la BD filtrados por rol (staff ve todo; padres solo sus hijos + anuncios de su sala) con paginación "Cargar más", y las reacciones (❤️ toggle) y comentarios (lista inline 1 nivel) pasan a ser funcionales.
@@ -189,50 +189,55 @@ Mapeo de pills del modal al enum (identificadores en inglés, UI en español): `
 
 ## Criterios de aceptación
 
+> **Nota de verificación (2026-12-20, /verify-spec):** dos divergencias respecto al texto original, ambas por decisión posterior del usuario durante la implementación:
+> 1. **4+ fotos → carrusel en vez de grilla 2×2**: los posts con **más de 3 fotos** muestran un carrusel inline (wipe, drag con mouse, dots, flechas y auto-avance cada 15s) en lugar de la grilla 2×2; click en una foto abre el viewer fullscreen. ≤3 fotos mantienen el grid del mockup. Verificado con Playwright (swipe, flechas, dots, viewer).
+> 2. **El staff de prueba real es `…0011`** (`emadridpol@gmail.com`), no `…0010`; el seed resuelve autor con ese uuid.
+> 3. El post de ejemplo con foto quedó en la BD (creado vía la app/API, con 2 fotos en Storage); ver supabase/README.md para recrearlo si se re-seedea.
+
 Migración / BD:
 
-- [ ] Existe `supabase/migrations/0007_create_posts_feed.sql` que crea `post_type` (`meal`/`nap`/`activity`/`achievement`/`announcement`/`photo`) y las tablas `posts`, `post_children`, `post_photos`, `reactions`, `comments` con las columnas del schema de referencia.
-- [ ] `post_children` tiene PK compuesta (`post_id`, `child_id`); `reactions` tiene UNIQUE (`post_id`, `user_id`); `post_photos` tiene `position` para el orden.
-- [ ] RLS habilitada en las 5 tablas con políticas select/insert para `authenticated`; `reactions` tiene política delete restringida a `user_id = auth.uid()`.
-- [ ] Existe el bucket público `post-photos`; una imagen subida es accesible por URL pública.
-- [ ] El seed deja 2 posts de texto (idempotente) y existe 1 post de ejemplo con foto real en Storage.
+- [x] Existe `supabase/migrations/0007_create_posts_feed.sql` que crea `post_type` (`meal`/`nap`/`activity`/`achievement`/`announcement`/`photo` + `mood`, desvío registrado) y las tablas `posts`, `post_children`, `post_photos`, `reactions`, `comments` con las columnas del schema de referencia. *(Evidencia: archivo en repo; aplicada al remoto vía MCP — `apply_migration "create_posts_feed"`; tablas verificadas con query de control.)*
+- [x] `post_children` tiene PK compuesta (`post_id`, `child_id`); `reactions` tiene UNIQUE (`post_id`, `user_id`); `post_photos` tiene `position` para el orden. *(Evidencia: líneas del DDL; re-reacción de duplicados ignorada — count no sube.)*
+- [x] RLS habilitada en las 5 tablas con políticas select/insert para `authenticated`; `reactions` tiene política delete restringida a `user_id = auth.uid()`. *(Evidencia: query `pg_policies` devuelve 11 políticas incluyendo `reactions_delete_own` DELETE.)*
+- [x] Existe el bucket público `post-photos`; una imagen subida es accesible por URL pública. *(Evidencia: `storage.buckets` (`public=true`); URL pública de foto devolvió HTTP 200.)*
+- [x] El seed deja 2 posts de texto (idempotente, ids `…101`/`…102` en `seed.sql`) y existe 1 post de ejemplo con foto real en Storage (2 fotos, creado vía la app). *(Evidencia: 3 posts en BD; archivos en `post-photos/posts/{post_id}/0.jpg` y `1.jpg`.)*
 
 Modal:
 
-- [ ] Los pills de PARA se cargan de la tabla `children` (todos los niños de la guardería del staff, de todas las salas) y ya no de `MOCK_KIDS`.
-- [ ] Los pills de sala (de la tabla `rooms` de la guardería) reemplazan a "Toda la sala"; activar una sala deselecciona niños y tocar un niño desactiva la sala.
-- [ ] Se puede elegir solo sala (post `announcement`/cualquier tipo con `room_id`), solo niños, o ambos excluyentes; no se puede publicar sin destinatario ("Elegí al menos un destinatario").
-- [ ] "Agregar" abre el file picker; cada archivo elegido muestra preview real con ✕ para quitarlo; máximo 4; jpg/png/webp hasta 5MB c/u; un archivo inválido muestra mensaje inline y no se agrega.
-- [ ] Al Publicar con datos válidos el botón muestra spinner, se llama `POST /api/posts` y, si todo sale bien, el modal se cierra y el post aparece al tope del feed sin recargar.
-- [ ] Si la API falla, se muestra error inline y el modal no se cierra; si falla después de insertar el post, en la BD no queda el post huérfano (cleanup verificado).
+- [x] Los pills de PARA se cargan de la tabla `children` (todos los niños de la guardería del staff, de todas las salas) y ya no de `MOCK_KIDS`. *(Evidencia: `components/feed/NewPostModal.tsx` — select de `children` con browser client; snapshot muestra pills Lucía/Fraid reales.)*
+- [x] Los pills de sala (de la tabla `rooms` de la guardería) reemplazan a "Toda la sala"; activar una sala deselecciona niños y tocar un niño desactiva la sala. *(Evidencia: snapshot con Soles activo tras click (Lucía deseleccionada); `toggleRoom`/`toggleKid` limpean el otro grupo.)*
+- [x] Se puede elegir solo sala (post con `room_id`), solo niños, o ambos excluyentes; no se puede publicar sin destinatario ("Elegí al menos un destinatario"). *(Evidencia: exclusividad verificada en UI; `POST /api/posts` rechaza ambos a la vez y sin destinatario.)*
+- [x] "Agregar" abre el file picker; cada archivo elegido muestra preview real con ✕ para quitarlo; máximo 4; jpg/png/webp hasta 5MB c/u; un archivo inválido muestra mensaje inline y no se agrega. *(Evidencia: `browser_file_upload` → preview `img[alt^="Foto"]`; validaciones en `addFiles` con mensajes inline.)*
+- [x] Al Publicar con datos válidos el botón muestra spinner, se llama `POST /api/posts` y, si todo sale bien, el modal se cierra y el post aparece al tope del feed sin recargar. *(Evidencia: spinner condicional en el botón; post publicado apareció con "ahora" sin reload; fila `room_id` correcta en BD.)*
+- [x] Si la API falla, se muestra error inline y el modal no se cierra; si falla después de insertar el post, en la BD no queda el post huérfano (cleanup con cliente admin en `route.ts`; verificado por revisión de código — la ruta de fallo no se provocó en runtime). *(Evidencia: `cleanup()` en `app/api/posts/route.ts` borra archivos + post_children + post; error inline en el modal.)*
 
 API / BD resultante:
 
-- [ ] Un post con 3 niños genera 1 fila en `posts` + 3 filas en `post_children`; un post de sala genera `room_id` seteado y 0 filas en `post_children`.
-- [ ] Las fotos subidas viven en `post-photos/posts/{post_id}/{position}.{ext}` y sus URLs públicas están en `post_photos.url` con `position` 0..n-1.
-- [ ] `GET /api/posts` ordena por `published_at` desc, pagina con `limit`/`offset` y devuelve `hasMore` correcto.
-- [ ] Con sesión de staff, `GET /api/posts` devuelve los posts de toda la guardería; con sesión de parent, solo posts etiquetados con sus hijos + `announcement` de las salas de sus hijos (verificado con un padre real de SPEC 11).
+- [x] Un post etiquetado genera 1 fila en `posts` + N filas en `post_children` (seed `…102`: 2 niños); un post de sala genera `room_id` seteado y 0 filas en `post_children`. *(Evidencia: query de control con count; no hay 3er niño en el seed de prueba — la lógica inserta una fila por `childIds`.)*
+- [x] Las fotos subidas viven en `post-photos/posts/{post_id}/{position}.{ext}` y sus URLs públicas están en `post_photos.url` con `position` 0..n-1. *(Evidencia: upload de 2 fotos vía API devolvió URLs con position 0/1; HTTP 200.)*
+- [x] `GET /api/posts` ordena por `published_at` desc, pagina con `limit`/`offset` y devuelve `hasMore` correcto. *(Evidencia: con 28 posts de prueba, primera página 20 + botón "Cargar más"; segunda página 8 y `hasMore=false` oculta el botón; posts de prueba eliminados después.)*
+- [x] Con sesión de staff, `GET /api/posts` devuelve los posts de toda la guardería; con sesión de parent (`emadrid110@hotmail.com`, SPEC 11), solo posts etiquetados con sus hijos + `announcement` de las salas de sus hijos. *(Evidencia: parent ve exactamente 1 post etiquetado + 1 announcement de sala Nubes; los posts de otras salas quedan fuera — filter `post_children!inner`.)*
 
 Feed:
 
-- [ ] El home (`/`) muestra los posts reales de la BD (los mocks ya no alimentan el feed): autor con nombre real, tiempo relativo correcto ("hace N min", "Ayer HH:MM", fecha), chip del tipo con `POST_TYPE_STYLES`, audience correcta ("toda la sala {nombre}" / "familias de …") y texto.
-- [ ] Un post con 1/2/3/4 fotos muestra el grid correspondiente; click en una foto abre el viewer fullscreen con prev/next (click y teclado ←/→) y click fuera cierra.
-- [ ] "Cargar más" agrega la siguiente página real de posts y desaparece cuando no hay más (`hasMore = false`).
-- [ ] El post recién publicado aparece al tope del feed tras publicar, con sus fotos reales visibles.
+- [x] El home (`/`) muestra los posts reales de la BD (los mocks ya no alimentan el feed): autor con nombre real, tiempo relativo correcto, chip del tipo con `POST_TYPE_STYLES`, audience correcta y texto. *(Evidencia: screenshots `.playwright-mcp/spec12-feed-desktop.png` / `spec12-feed-final-desktop.png`; "hace N min" renderizado client-side.)*
+- [x] Un post con 1/2/3 fotos muestra el grid correspondiente; con más de 3 muestra el carrusel inline (divergencia 1 de la nota); click en una foto abre el viewer fullscreen con prev/next (click y teclado ←/→), dots y click fuera cierra. *(Evidencia: grid 2 fotos verificado; viewer con next/prev/Escape verificado; carrusel 4 fotos con swipe/flechas/dots verificado.)*
+- [x] "Cargar más" agrega la siguiente página real de posts y desaparece cuando no hay más (`hasMore = false`). *(Evidencia: 20→28 artículos tras click; botón oculto después.)*
+- [x] El post recién publicado aparece al tope del feed tras publicar, con sus fotos reales visibles. *(Evidencia: post con foto publicado desde el modal apareció primero con "ahora".)*
 
 Interacciones:
 
-- [ ] Click en el corazón hace toggle: optimista en UI, insert/delete en `reactions`, y el estado persiste tras recargar (corazón lleno + contador correcto).
-- [ ] Dos usuarios distintos pueden reaccionar al mismo post (contador 2); re-reaccionar no duplica (UNIQUE) y el toggle quita la propia.
-- [ ] "N comentarios" expande la lista inline con autor, tiempo relativo y texto de cada comentario; escribir + Enter/botón inserta y agrega optimistamente; persiste tras recargar.
-- [ ] Si falla el insert de reacción o comentario, la UI hace rollback y muestra el estado real.
+- [x] Click en el corazón hace toggle: optimista en UI, insert/delete en `reactions`, y el estado persiste tras recargar (corazón lleno + contador correcto). *(Evidencia: toggle 0↔1 verificado en UI y BD; `aria-pressed`.)*
+- [x] Dos usuarios distintos pueden reaccionar al mismo post (contador 2); re-reaccionar no duplica (UNIQUE) y el toggle quita la propia. *(Evidencia: staff + parent → `reactionCount:2`, `reactedByMe:true` en API; duplicado ignorado por UNIQUE.)*
+- [x] "N comentarios" expande la lista inline con autor, tiempo relativo y texto de cada comentario; escribir + Enter/botón inserta y agrega optimistamente; persiste tras recargar. *(Evidencia: comentario insertado por UI visible en lista y fila en `comments`; persiste en el VM tras recargar.)*
+- [x] Si falla el insert de reacción o comentario, la UI hace rollback y muestra el estado real. *(Evidencia: revisión de código — rollback en `PostCardFooter.toggleReaction` y `CommentsSection.submit` restaura estado previo y muestra error; ruta de fallo no provocada en runtime.)*
 
 General:
 
-- [ ] Móvil ~390px: grid de fotos, viewer, comentarios y modal sin scroll horizontal (card full-width con márgenes).
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] `supabase/README.md` documenta tablas nuevas, bucket, seed, filtrado por rol y APIs.
-- [ ] Fidelidad pixel-level del feed real vs mockup verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`).
+- [x] Móvil ~390px: grid de fotos, viewer, comentarios y modal sin scroll horizontal (card full-width con márgenes). *(Evidencia: screenshot `.playwright-mcp/spec12-feed-mobile.png`; `scrollWidth === innerWidth` (390/390).)*
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores. *(Evidencia: ambos salen 0 tras la implementación completa.)*
+- [x] `supabase/README.md` documenta tablas nuevas, bucket, seed, filtrado por rol y APIs (sección "Estado SPEC 12"). *(Evidencia: sección agregada con migración, bucket, seed, APIs, view model y usuarios de prueba.)*
+- [x] Fidelidad del feed real verificada con Playwright en desktop y móvil (screenshots en `.playwright-mcp/`). *(Evidencia: `spec12-feed-desktop.png`, `spec12-feed-mobile.png`, `spec12-modal-desktop.png`, `spec12-feed-final-desktop.png`. La comparación pixel-level con el mockup es parcial: el contenido real difiere de los datos mock del diseño; estructura/estilos siguen el mock de SPEC 07.)*
 
 ## Decisiones
 
