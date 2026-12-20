@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogoSquare } from "@/components/auth/LogoSquare";
 import { Avatar } from "@/components/ui/Avatar";
 import { ActivateForm } from "@/components/auth/ActivateForm";
@@ -9,6 +10,10 @@ export interface InviteData {
   childRoom: string;
   childInitial: string;
 }
+
+type AuthActivateScreenProps =
+  | { invalidCode: string; invite?: undefined; initialCode?: undefined }
+  | { invite: InviteData; invalidCode?: undefined; initialCode?: string };
 
 const INVALID_MESSAGES: Record<string, string> = {
   missing: "No se recibió un código de invitación en el enlace.",
@@ -22,11 +27,7 @@ export function AuthActivateScreen({
   initialCode,
   invite,
   invalidCode,
-}: {
-  initialCode?: string;
-  invite?: InviteData;
-  invalidCode?: string;
-}) {
+}: AuthActivateScreenProps) {
   if (invalidCode) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#FBF4EC] p-[40px]">
@@ -42,12 +43,12 @@ export function AuthActivateScreen({
           </div>
           <p className="m-0 mt-[18px] text-[14.5px] text-[#94887B]">
             Solicita a la guardería un nuevo enlace de invitación o{" "}
-            <a
+            <Link
               href="/auth/login"
               className="font-semibold text-[#D9583C] underline underline-offset-2"
             >
               inicia sesión
-            </a>
+            </Link>
             .
           </p>
         </div>
@@ -55,7 +56,10 @@ export function AuthActivateScreen({
     );
   }
 
-  const data = invite!;
+  // With the discriminated union, reaching here guarantees `invite`,
+  // but destructuring loses the correlation, so guard explicitly.
+  if (!invite) return null;
+  const data = invite;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FBF4EC] p-[40px]">
