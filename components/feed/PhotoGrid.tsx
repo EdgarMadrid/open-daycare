@@ -109,6 +109,7 @@ function CarouselTrack({
             src={photo.url}
             alt=""
             fill
+            sizes="(max-width: 768px) 100vw, 640px"
             draggable={false}
             loading="lazy"
             className="rounded-[16px] object-cover"
@@ -201,7 +202,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
             onClick={() => setOpenIndex(0)}
             className="relative row-span-2 h-[260px] overflow-hidden rounded-[16px]"
           >
-            <Image src={photos[0].url} alt="" fill className="object-cover" />
+            <Image src={photos[0].url} alt="" fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover" />
           </button>
         ) : null}
         {photos
@@ -223,6 +224,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
                   src={photo.url}
                   alt=""
                   fill
+                  sizes={photos.length === 1 ? "(max-width: 768px) 100vw, 640px" : "(max-width: 768px) 50vw, 320px"}
                   className="object-cover"
                   loading="lazy"
                 />
@@ -372,6 +374,7 @@ export function PhotoViewer({ photos, index, alt, onClose, onNavigate }: PhotoVi
               src={photo.url}
               alt={slide === current ? alt : ""}
               fill
+              sizes="100vw"
               draggable={false}
               className="rounded-lg object-contain"
             />
