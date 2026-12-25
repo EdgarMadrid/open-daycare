@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FieldLabel } from "@/components/auth/FieldLabel";
 import { GradientButton } from "@/components/auth/GradientButton";
 import { createClient } from "@/utils/supabase/client";
+import { isStaffRole } from "@/utils/profile";
 
 const INPUT_CLASSES =
   "mb-[18px] w-full rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white px-[16px] py-[14px] text-[15px] text-[#3F362E] focus:outline-none placeholder:text-[#B6A99B]";
@@ -49,7 +50,19 @@ export function LoginForm() {
         return;
       }
 
-      router.replace("/");
+      // Redirect by role (SPEC 13): staff lands on "/", parents on "/family".
+      // A user without a row in `users` is treated as a parent (safe default).
+      const { data: authData } = await supabase.auth.getUser();
+      let destination = "/family";
+      if (authData.user) {
+        const { data: roleRow } = await supabase
+          .from("users")
+          .select("role")
+          .eq("id", authData.user.id)
+          .maybeSingle();
+        if (isStaffRole(roleRow?.role)) destination = "/";
+      }
+      router.replace(destination);
     } catch (err) {
       console.error("[LoginForm] unexpected error:", err);
       setError("No se pudo iniciar sesión. Intenta de nuevo.");
