@@ -106,13 +106,15 @@ export async function fetchPosts(
           .limit(offset + limit)
       : { data: [], error: null as { message: string } | null };
     // d) announcements multi-sala (post_rooms) que tocan salas de sus hijos.
-    //    2 pasos: el embed !inner filtraría también las filas embebidas
-    //    (perderíamos el nombre de las demás salas).
+    //    2 pasos: el !inner en la query de ids filtra filas padre (sin él el
+    //    filtro embed es no-op y se cuelan announcements de salas ajenas);
+    //    la query completa del paso 2 (sin filtro) conserva los nombres de
+    //    todas las salas del post.
     let multiRoomRows: RawPostRow[] = [];
     if (roomList.length) {
       const ids = await supabase
         .from("posts")
-        .select("id, post_rooms(room_id)")
+        .select("id, post_rooms!inner(room_id)")
         .eq("type", "announcement")
         .in("post_rooms.room_id", roomList)
         .order("published_at", { ascending: false })
