@@ -6,19 +6,19 @@ import { SectionSeparator } from "@/components/ui/SectionSeparator";
 import { getViewerProfile } from "@/utils/profile";
 
 // Home del panel de familia (SPEC 13/15): feed real de SPEC 12 con chips de
-// filtro por niño (SPEC 15). El filtrado vive en la URL (?nino=<childId>) y
+// filtro por niño (SPEC 15). El filtrado vive en la URL (?child=<childId>) y
 // fetchPosts valida el childId contra parent_children. Sin ComposeBox ni
 // acciones de publicación — POST /api/posts ya rechaza parents. El perfil
 // (cookies) vive tras un límite de Suspense junto al feed.
 export default async function FamilyHome({
   searchParams,
 }: {
-  searchParams: Promise<{ nino?: string }>;
+  searchParams: Promise<{ child?: string }>;
 }) {
-  const { nino } = await searchParams;
+  const { child } = await searchParams;
   return (
     <Suspense fallback={<FeedSkeleton />}>
-      <FamilyHomeContent childId={nino} />
+      <FamilyHomeContent childId={child} />
     </Suspense>
   );
 }

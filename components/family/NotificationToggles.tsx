@@ -1,6 +1,6 @@
 "use client";
 
-// Toggles de notificaciones de /family/cuenta (SPEC 15). Estado local,
+// Toggles de notificaciones de /family/account (SPEC 15). Estado local,
 // default ON, sin persistencia (spec futuro). Estilo del mockup
 // familia-cuenta.dc.html.
 import { useState } from "react";

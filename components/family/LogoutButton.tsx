@@ -1,6 +1,6 @@
 "use client";
 
-// Botón "Cerrar sesión" de /family/cuenta (SPEC 15). Mismo patrón del
+// Botón "Cerrar sesión" de /family/account (SPEC 15). Mismo patrón del
 // Sidebar: signOut + redirect a /auth/login.
 import { useState } from "react";
 import { useRouter } from "next/navigation";

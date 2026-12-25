@@ -1,6 +1,6 @@
 // Chips de filtro por niño del feed de familia (SPEC 15, mockup
 // familia-feed.dc.html). Server component: los chips son links a
-// /family?nino=<childId>; el filtrado vive en la URL y fetchPosts.
+// /family?child=<childId>; el filtrado vive en la URL y fetchPosts.
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { avatarColorsFor, initialsFromName } from "@/data/posts";
@@ -30,7 +30,7 @@ export async function FamilyKidChips({ userId, activeChildId }: FamilyKidChipsPr
         return (
           <Link
             key={kid.id}
-            href={`/family?nino=${kid.id}`}
+            href={`/family?child=${kid.id}`}
             className={`${chipBase} ${active ? activeChip : idleChip}`}
           >
             <span

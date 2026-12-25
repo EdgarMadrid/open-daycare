@@ -8,11 +8,10 @@ import { NotificationToggles } from "@/components/family/NotificationToggles";
 import { LogoutButton } from "@/components/family/LogoutButton";
 import { fetchFamilyKids } from "@/data/family-kids";
 import { initialsFromName, avatarColorsFor } from "@/data/posts";
-import { isStaffRole } from "@/utils/profile";
 import { createClient } from "@/utils/supabase/server";
 
-// Mi cuenta de familia (SPEC 15, mockup familia-cuenta.dc.html). Solo parents:
-// staff que ingresa por URL → /mi-cuenta; sin sesión → login (proxy).
+// Mi cuenta de familia (SPEC 15, mockup familia-cuenta.dc.html). Solo parents
+// (guard del layout/proxy, SPEC 13); sin sesión → login (proxy).
 export default function FamilyAccountPage() {
   return (
     <Suspense fallback={<AccountFallback />}>
@@ -47,7 +46,6 @@ async function AccountContent() {
     .select("role, full_name")
     .eq("id", auth.user.id)
     .maybeSingle();
-  if (isStaffRole(profile?.role ?? null)) redirect("/mi-cuenta");
 
   const kids = await fetchFamilyKids(supabase, auth.user.id);
   const name = profile?.full_name ?? auth.user.email?.split("@")[0] ?? "Usuario";
