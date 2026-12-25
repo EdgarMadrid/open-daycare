@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
-import { createClient } from "@/utils/supabase/client";
+import { getCommenter, insertComment } from "@/utils/comment-submit";
 import {
   avatarColorsFor,
   formatRelativeTime,
@@ -32,37 +32,26 @@ export function CommentsSection({ post, expanded }: CommentsSectionProps) {
     setSending(true);
     setError(null);
 
-    const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const commenter = await getCommenter();
+    if (!commenter) {
       setSending(false);
       setError("Sesión expirada");
       return;
     }
 
-    const { data: profile } = await supabase
-      .from("users")
-      .select("full_name")
-      .eq("id", auth.user.id)
-      .maybeSingle();
-
     const optimistic: PostCommentVM = {
       id: `optimistic-${Date.now()}`,
-      authorId: auth.user.id,
-      authorName: profile?.full_name ?? "Vos",
+      authorId: commenter.id,
+      authorName: commenter.name,
       body,
       createdAt: new Date().toISOString(),
     };
     setComments((prev) => [...prev, optimistic]);
     setDraft("");
 
-    const { data, error: insertError } = await supabase
-      .from("comments")
-      .insert({ post_id: post.id, author_id: auth.user.id, body })
-      .select("id, author_id, body, created_at")
-      .single();
+    const inserted = await insertComment(post.id, commenter.id, body);
 
-    if (insertError || !data) {
+    if (!inserted) {
       // Rollback optimista.
       setComments((prev) => prev.filter((comment) => comment.id !== optimistic.id));
       setDraft(body);
@@ -76,9 +65,9 @@ export function CommentsSection({ post, expanded }: CommentsSectionProps) {
         comment.id === optimistic.id
           ? {
               ...optimistic,
-              id: data.id,
-              createdAt: data.created_at,
-              authorName: profile?.full_name ?? "Vos",
+              id: inserted.id,
+              createdAt: inserted.createdAt,
+              authorName: commenter.name,
             }
           : comment,
       ),

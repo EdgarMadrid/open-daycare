@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/AppShell";
 import { PostCardHeader } from "@/components/feed/PostCardHeader";
 import { PhotoGrid } from "@/components/feed/PhotoGrid";
+import { PostDetailInteractions } from "@/components/feed/PostDetailInteractions";
 import { createClient } from "@/utils/supabase/server";
 import { fetchPostById } from "@/app/api/posts/posts-server";
 import { audienceLabel } from "@/data/posts";
@@ -83,6 +84,7 @@ async function PostDetailContent({ params, searchParams }: PostDetailPageProps) 
         <div className="mt-4">
           <PhotoGrid photos={post.photos} postBody={post.body} />
         </div>
+        <PostDetailInteractions post={post} />
       </article>
     </div>
   );
