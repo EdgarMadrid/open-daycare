@@ -26,7 +26,10 @@ export function AuthBrandPanel() {
         </p>
       </div>
 
-      <div className="relative mt-6 hidden text-[14px] text-white/90 lg:block">🌿 Guardería Sala Soles</div>
+      {/* Spacer: mantiene el titular en su posición original (justify-between) */}
+      <div aria-hidden className="relative mt-6 hidden text-[14px] leading-[21px] text-transparent lg:block">
+        ·
+      </div>
     </div>
   );
 }

@@ -4,7 +4,8 @@ import { mapPostRow, type PostRowLike, type PostViewModel } from "@/data/posts";
 // Select anidado compartido por el handler y el helper server del feed.
 export const POST_SELECT =
   "id, author_id, type, body, published_at," +
-  "room:rooms(name)," +
+  "room:rooms!posts_room_id_fkey(name)," +
+  "post_rooms(rooms!post_rooms_room_id_fkey(name))," +
   "author:users!posts_author_id_fkey(full_name)," +
   "post_children(children(full_name))," +
   "post_photos(id, url, position)," +
@@ -14,6 +15,7 @@ export const POST_SELECT =
 
 export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "comments"> & {
   room: { name: string } | null;
+  post_rooms: Array<{ rooms: { name: string } | null } | null> | null;
   author: { full_name: string } | null;
   comments: Array<{
     id: string;
@@ -97,14 +99,68 @@ export async function fetchPosts(
           .order("published_at", { ascending: false })
           .limit(offset + limit)
       : { data: [], error: null as { message: string } | null };
+    // d) announcements multi-sala (post_rooms) que tocan salas de sus hijos.
+    //    2 pasos: el embed !inner filtraría también las filas embebidas
+    //    (perderíamos el nombre de las demás salas).
+    let multiRoomRows: RawPostRow[] = [];
+    if (roomList.length) {
+      const ids = await supabase
+        .from("posts")
+        .select("id, post_rooms(room_id)")
+        .eq("type", "announcement")
+        .in("post_rooms.room_id", roomList)
+        .order("published_at", { ascending: false })
+        .limit(offset + limit);
+      if (ids.error) throw new Error(ids.error.message);
+      const idList = (ids.data as Array<{ id: string }>).map((row) => row.id);
+      if (idList.length > 0) {
+        const full = await supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .in("id", idList)
+          .order("published_at", { ascending: false })
+          .limit(offset + limit);
+        if (full.error) throw new Error(full.error.message);
+        multiRoomRows = full.data as unknown as RawPostRow[];
+      }
+    }
+
+    // c) posts para todas las salas (sin room_id y sin niños) del staff de
+    //    la guardería del parent: visibles para todos.
+    const { data: daycareUsers } = await supabase
+      .from("users")
+      .select("id")
+      .eq("daycare_id", profile.daycare_id ?? "")
+      .neq("role", "parent");
+    const daycareWide = (daycareUsers ?? []).length
+      ? await supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .in(
+            "author_id",
+            (daycareUsers ?? []).map((user) => user.id),
+          )
+          .is("room_id", null)
+          .order("published_at", { ascending: false })
+          .limit(offset + limit)
+      : { data: [], error: null as { message: string } | null };
 
     if (tagged.error) throw new Error(tagged.error.message);
     if (announcements.error) throw new Error(announcements.error.message);
+    if (daycareWide.error) throw new Error(daycareWide.error.message);
 
     const merged = [
       ...(tagged.data as unknown as RawPostRow[]),
       ...(announcements.data as unknown as RawPostRow[]),
+      ...multiRoomRows,
+      ...(daycareWide.data as unknown as RawPostRow[]).filter(
+        (row) =>
+          (row.post_children ?? []).length === 0 && (row.post_rooms ?? []).length === 0,
+      ),
     ]
+      .filter(
+        (post, index, all) => all.findIndex((other) => other.id === post.id) === index,
+      )
       .sort((a, b) => (a.published_at < b.published_at ? 1 : -1))
       .slice(offset, offset + limit);
     return { posts: merged.map(toViewModel), hasMore: merged.length === limit };

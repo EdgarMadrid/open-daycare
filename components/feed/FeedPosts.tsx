@@ -10,6 +10,7 @@ import type { PostViewModel } from "@/data/posts";
 export async function FeedPosts() {
   let initialPosts: PostViewModel[] = [];
   let initialHasMore = false;
+  let canEdit = false;
   try {
     await io();
     const supabase = await createClient(await cookies());
@@ -24,11 +25,12 @@ export async function FeedPosts() {
         const page = await fetchPosts(supabase, profile, auth.user.id, 20, 0);
         initialPosts = page.posts;
         initialHasMore = page.hasMore;
+        canEdit = profile.role !== "parent";
       }
     }
   } catch (error) {
     console.error("home feed", error);
   }
 
-  return <FeedList initialPosts={initialPosts} initialHasMore={initialHasMore} />;
+  return <FeedList initialPosts={initialPosts} initialHasMore={initialHasMore} canEdit={canEdit} />;
 }

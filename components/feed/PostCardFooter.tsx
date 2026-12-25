@@ -5,17 +5,21 @@ import { Icon } from "@/components/ui/Icon";
 import { createClient } from "@/utils/supabase/client";
 import type { PostViewModel } from "@/data/posts";
 import { CommentsSection } from "./CommentsSection";
+import { EditPostModal } from "./EditPostModal";
 
 interface PostCardFooterProps {
   post: PostViewModel;
+  canEdit?: boolean;
+  onUpdated?: (post: PostViewModel) => void;
 }
 
 // Toggle ❤️ optimista (insert/delete de reactions con browser client) +
-// expansión de comentarios inline.
-export function PostCardFooter({ post }: PostCardFooterProps) {
+// expansión de comentarios inline + edición (solo staff).
+export function PostCardFooter({ post, canEdit = false, onUpdated }: PostCardFooterProps) {
   const [reacted, setReacted] = useState(post.reactedByMe);
   const [count, setCount] = useState(post.reactionCount);
   const [commentsExpanded, setCommentsExpanded] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   async function toggleReaction() {
     const next = !reacted;
@@ -74,9 +78,24 @@ export function PostCardFooter({ post }: PostCardFooterProps) {
           {post.comments.length}
         </button>
         <span className="flex-1" />
-        <span className="text-[14px] font-extrabold text-[#C5503A]/60">Editar</span>
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="text-[14px] font-extrabold text-[#C5503A]/60 hover:text-[#C5503A]"
+          >
+            Editar
+          </button>
+        )}
       </div>
       <CommentsSection post={post} expanded={commentsExpanded} />
+      {editing && (
+        <EditPostModal
+          post={post}
+          onClose={() => setEditing(false)}
+          onSaved={(updated) => onUpdated?.(updated)}
+        />
+      )}
     </>
   );
 }

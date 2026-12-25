@@ -23,7 +23,8 @@ export interface PostViewModel {
   type: PostType; // mismos ids del modal; el enum incluye "mood" (desvío registrado)
   body: string;
   publishedAt: string; // ISO
-  roomName: string | null; // solo posts de sala
+  roomName: string | null; // solo posts de una sala
+  roomsNames: string[]; // posts multi-sala
   childrenNames: string[]; // etiquetados
   photos: PostPhotoVM[];
   reactionCount: number;
@@ -102,6 +103,7 @@ export interface PostRowLike {
   room_name: string | null;
   author_name: string | null;
   post_children: Array<{ children: { full_name: string } | null }> | null;
+  post_rooms: Array<{ rooms: { name: string } | null } | null> | null;
   post_photos: Array<Pick<PostPhotoVM, "id" | "url" | "position">> | null;
   reactions: Array<{ count: number }> | null;
   my_reaction: Array<unknown> | null;
@@ -124,6 +126,9 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
     body: row.body,
     publishedAt: row.published_at,
     roomName: row.room_name,
+    roomsNames: (row.post_rooms ?? [])
+      .map((link) => link?.rooms?.name)
+      .filter((name): name is string => Boolean(name)),
     childrenNames: (row.post_children ?? [])
       .map((link) => link.children?.full_name)
       .filter((name): name is string => Boolean(name)),
@@ -147,8 +152,10 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
 // Audiencia: "toda la sala {nombre}" o "familias de …" (1 niño → singular).
 export function audienceLabel(post: PostViewModel): string {
   if (post.roomName) return `toda la sala ${post.roomName}`;
+  if (post.roomsNames.length === 1) return `toda la sala ${post.roomsNames[0]}`;
+  if (post.roomsNames.length > 1) return `salas ${post.roomsNames.join(", ")}`;
   const names = post.childrenNames.map((name) => name.split(/\s+/)[0]);
-  if (names.length === 0) return "";
+  if (names.length === 0) return "toda la guardería";
   if (names.length === 1) return `familia de ${names[0]}`;
   return `familias de ${names.join(", ")}`;
 }

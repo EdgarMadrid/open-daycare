@@ -58,7 +58,8 @@ export function NewPostModal() {
   const [rooms, setRooms] = useState<RoomOption[]>([]);
   const [loadingPeople, setLoadingPeople] = useState(true);
   const [selectedKidIds, setSelectedKidIds] = useState<string[]>([]);
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [selectedRoomIds, setSelectedRoomIds] = useState<string[]>([]);
+  const [allRooms, setAllRooms] = useState(false);
   const [type, setType] = useState<PostType>("meal");
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -124,7 +125,8 @@ export function NewPostModal() {
   const toggleKid = useCallback((kidId: string) => {
     setKidError(false);
     setApiError(null);
-    setSelectedRoomId(null);
+    setAllRooms(false);
+    setSelectedRoomIds([]);
     setSelectedKidIds((prev) =>
       prev.includes(kidId) ? prev.filter((id) => id !== kidId) : [...prev, kidId],
     );
@@ -133,8 +135,19 @@ export function NewPostModal() {
   const toggleRoom = useCallback((roomId: string) => {
     setKidError(false);
     setApiError(null);
+    setAllRooms(false);
     setSelectedKidIds([]);
-    setSelectedRoomId((prev) => (prev === roomId ? null : roomId));
+    setSelectedRoomIds((prev) =>
+      prev.includes(roomId) ? prev.filter((id) => id !== roomId) : [...prev, roomId],
+    );
+  }, []);
+
+  const toggleAllRooms = useCallback(() => {
+    setKidError(false);
+    setApiError(null);
+    setSelectedKidIds([]);
+    setSelectedRoomIds([]);
+    setAllRooms((prev) => !prev);
   }, []);
 
   const addFiles = useCallback(
@@ -176,7 +189,7 @@ export function NewPostModal() {
   const { publishRef } = useNewPost();
 
   async function handleSubmit() {
-    const invalidKids = selectedKidIds.length === 0 && !selectedRoomId;
+    const invalidKids = selectedKidIds.length === 0 && selectedRoomIds.length === 0 && !allRooms;
     const invalidText = text.trim() === "";
     setKidError(invalidKids);
     setTextError(invalidText);
@@ -189,7 +202,8 @@ export function NewPostModal() {
       formData.set("type", type);
       formData.set("body", text.trim());
       selectedKidIds.forEach((id) => formData.append("childIds", id));
-      if (selectedRoomId) formData.set("roomId", selectedRoomId);
+      selectedRoomIds.forEach((id) => formData.append("roomIds", id));
+      if (allRooms) formData.set("allRooms", "1");
       files.forEach((file) => formData.append("photos", file));
 
       const response = await fetch("/api/posts", { method: "POST", body: formData });
@@ -275,7 +289,7 @@ export function NewPostModal() {
               })
             )}
             {rooms.map((room) => {
-              const active = selectedRoomId === room.id;
+              const active = selectedRoomIds.includes(room.id);
               return (
                 <button
                   key={room.id}
@@ -292,6 +306,18 @@ export function NewPostModal() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={toggleAllRooms}
+              className={`flex items-center gap-2 rounded-full border-[1.5px] px-4 py-[6px] text-sm font-bold ${
+                allRooms
+                  ? "border-[#3F362E] bg-[#3F362E] text-white"
+                  : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
+              }`}
+            >
+              <Icon name="megaphone" size={15} />
+              Todas las salas
+            </button>
           </div>
           {kidError && (
             <p className="-mt-[14px] mb-[14px] text-[13px] font-bold text-red-500">
@@ -346,7 +372,7 @@ export function NewPostModal() {
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            className="hidden"
+            className="sr-only"
             onChange={(event) => {
               addFiles(event.target.files);
               event.target.value = "";
@@ -373,7 +399,15 @@ export function NewPostModal() {
             {files.length < MAX_PHOTOS && (
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                const input = fileInputRef.current;
+                if (!input) return;
+                try {
+                  input.showPicker();
+                } catch {
+                  input.click();
+                }
+              }}
                 className="flex h-24 w-24 flex-col items-center justify-center gap-[6px] rounded-[14px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290]"
               >
                 <Icon name="plus" size={22} className="text-[#C5503A]" />
