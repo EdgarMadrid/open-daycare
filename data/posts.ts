@@ -12,6 +12,7 @@ export interface PostCommentVM {
   id: string;
   authorId: string;
   authorName: string;
+  authorRole?: string | null; // rol del autor (detalle, SPEC 17)
   body: string;
   createdAt: string; // ISO
 }
@@ -30,6 +31,7 @@ export interface PostViewModel {
   reactionCount: number;
   reactedByMe: boolean;
   reactionUsers?: string[]; // full_name de hasta 3 usuarios que reaccionaron
+  commentTotal?: number; // total real de comentarios (detalle, SPEC 17)
   comments: PostCommentVM[];
 }
 
@@ -115,6 +117,7 @@ export interface PostRowLike {
     body: string;
     created_at: string;
     author_name: string | null;
+    author_role?: string | null;
   }> | null;
 }
 
@@ -148,6 +151,7 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
       id: comment.id,
       authorId: comment.author_id,
       authorName: comment.author_name ?? "Usuario",
+      authorRole: comment.author_role ?? null,
       body: comment.body,
       createdAt: comment.created_at,
     })),

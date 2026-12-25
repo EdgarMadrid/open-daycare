@@ -9,7 +9,7 @@ export const POST_SELECT =
   "author:users!posts_author_id_fkey(full_name)," +
   "post_children(children(full_name))," +
   "post_photos(id, url, position)," +
-  "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name))," +
+  "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role))," +
   "reactions(count)," +
   "my_reaction:reactions(user_id)," +
   "reaction_users:reactions(user_id, users!reactions_user_id_fkey(full_name))";
@@ -23,7 +23,7 @@ export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "commen
     author_id: string;
     body: string;
     created_at: string;
-    author: { full_name: string } | null;
+    author: { full_name: string; role?: string } | null;
   }> | null;
 };
 
@@ -38,6 +38,7 @@ export function toViewModel(row: RawPostRow): PostViewModel {
       body: comment.body,
       created_at: comment.created_at,
       author_name: comment.author?.full_name ?? null,
+      author_role: comment.author?.role ?? null,
     })),
   });
 }
@@ -153,7 +154,7 @@ export async function fetchPostById(
   }
 
   const commentSelect = POST_SELECT.replace(
-    "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name)),",
+    "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role)),",
     "",
   );
   const { data, error } = await supabase
@@ -164,17 +165,23 @@ export async function fetchPostById(
 
   const { data: commentRows, error: commentError } = await supabase
     .from("comments")
-    .select("id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name)")
+    .select("id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role)")
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .range(commentOffset, commentOffset + commentLimit - 1);
   if (commentError) throw new Error(commentError.message);
 
+  const { count: totalComments } = await supabase
+    .from("comments")
+    .select("id", { count: "exact", head: true })
+    .eq("post_id", postId);
+
   const row = {
     ...(data[0] as unknown as RawPostRow),
     comments: (commentRows ?? []) as unknown as RawPostRow["comments"],
   };
-  return toViewModel(row);
+  const post = toViewModel(row);
+  return { ...post, commentTotal: totalComments ?? post.comments.length };
 }
 
 // Filtrado por rol a nivel server (RLS queda simple — gap documentado).
