@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PostCard } from "@/components/feed/PostCard";
 import { useNewPost } from "@/components/feed/NewPostContext";
+import { applyPostUpdates } from "@/utils/post-sync";
 import type { PostViewModel } from "@/data/posts";
 
 interface FeedListProps {
@@ -18,7 +19,7 @@ export function FeedList({
   canEdit = false,
   childId,
 }: FeedListProps) {
-  const [posts, setPosts] = useState<PostViewModel[]>(initialPosts);
+  const [posts, setPosts] = useState<PostViewModel[]>(applyPostUpdates(initialPosts));
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
   const { publishRef } = useNewPost();

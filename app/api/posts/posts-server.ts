@@ -9,9 +9,10 @@ export const POST_SELECT =
   "author:users!posts_author_id_fkey(full_name)," +
   "post_children(children(full_name))," +
   "post_photos(id, url, position)," +
-  "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name))," +
+  "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role))," +
   "reactions(count)," +
-  "my_reaction:reactions(user_id)";
+  "my_reaction:reactions(user_id)," +
+  "reaction_users:reactions(user_id, users!reactions_user_id_fkey(full_name))";
 
 export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "comments"> & {
   room: { name: string } | null;
@@ -22,28 +23,168 @@ export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "commen
     author_id: string;
     body: string;
     created_at: string;
-    author: { full_name: string } | null;
+    author: { full_name: string; role?: string } | null;
   }> | null;
 };
 
-export function toViewModel(row: RawPostRow): PostViewModel {
-  return mapPostRow({
-    ...row,
-    room_name: row.room?.name ?? null,
-    author_name: row.author?.full_name ?? null,
-    comments: (row.comments ?? []).map((comment) => ({
-      id: comment.id,
-      author_id: comment.author_id,
-      body: comment.body,
-      created_at: comment.created_at,
-      author_name: comment.author?.full_name ?? null,
-    })),
-  });
+export function toViewModel(row: RawPostRow, viewerId: string): PostViewModel {
+  return mapPostRow(
+    {
+      ...row,
+      room_name: row.room?.name ?? null,
+      author_name: row.author?.full_name ?? null,
+      comments: (row.comments ?? []).map((comment) => ({
+        id: comment.id,
+        author_id: comment.author_id,
+        body: comment.body,
+        created_at: comment.created_at,
+        author_name: comment.author?.full_name ?? null,
+        author_role: comment.author?.role ?? null,
+      })),
+    },
+    viewerId,
+  );
 }
 
 export interface ProfileLike {
   role: string;
   daycare_id: string | null;
+}
+
+// Detalle de un post (SPEC 17). Misma visibilidad por rol que fetchPosts:
+// staff → autores de su guardería; parent → etiquetado con sus hijos,
+// announcements de sus salas (una o multi-sala) o daycare-wide de su
+// guardería. Devuelve null si no existe o no es visible.
+export async function fetchPostById(
+  supabase: SupabaseClient,
+  profile: ProfileLike,
+  userId: string,
+  postId: string,
+  commentLimit = 20,
+  commentOffset = 0,
+): Promise<PostViewModel | null> {
+  if (profile.role === "parent") {
+    const { data: links } = await supabase
+      .from("parent_children")
+      .select("child_id")
+      .eq("parent_id", userId);
+    const childIds = (links ?? []).map((link) => link.child_id);
+
+    const roomIds = new Set<string>();
+    if (childIds.length > 0) {
+      const { data: kids } = await supabase
+        .from("children")
+        .select("room_id")
+        .in("id", childIds);
+      for (const kid of kids ?? []) {
+        if (kid.room_id) roomIds.add(kid.room_id);
+      }
+    }
+    const roomList = [...roomIds];
+
+    const checks: Array<{ data: Array<{ id: string }> | null }> = [];
+
+    // a) etiquetado con sus hijos (no announcement)
+    if (childIds.length) {
+      const { data } = await supabase
+        .from("posts")
+        .select("id, post_children!inner(child_id)")
+        .eq("id", postId)
+        .neq("type", "announcement")
+        .in("post_children.child_id", childIds);
+      checks.push({ data });
+    }
+    // b) announcement de sala de sus hijos
+    if (roomList.length) {
+      const { data } = await supabase
+        .from("posts")
+        .select("id")
+        .eq("id", postId)
+        .eq("type", "announcement")
+        .in("room_id", roomList);
+      checks.push({ data });
+      // d) announcement multi-sala de sus hijos
+      const { data: multi } = await supabase
+        .from("posts")
+        .select("id, post_rooms!inner(room_id)")
+        .eq("id", postId)
+        .eq("type", "announcement")
+        .in("post_rooms.room_id", roomList);
+      checks.push({ data: multi });
+    }
+    // c) daycare-wide de su guardería
+    const { data: daycareUsers } = await supabase
+      .from("users")
+      .select("id")
+      .eq("daycare_id", profile.daycare_id ?? "")
+      .neq("role", "parent");
+    if ((daycareUsers ?? []).length) {
+      const { data } = await supabase
+        .from("posts")
+        .select("id, author_id, post_children(children(full_name)), post_rooms(room_id)")
+        .eq("id", postId)
+        .is("room_id", null)
+        .in(
+          "author_id",
+          (daycareUsers ?? []).map((user) => user.id),
+        );
+      // daycare-wide: sin etiquetas de niños ni salas (igual que el feed).
+      checks.push({
+        data: (data ?? []).filter(
+          (row) =>
+            (row.post_children ?? []).length === 0 &&
+            (row.post_rooms ?? []).length === 0,
+        ) as Array<{ id: string }>,
+      });
+    }
+
+    const visible = checks.some((check) => (check.data ?? []).length > 0);
+    if (!visible) return null;
+  } else {
+    const { data: users } = await supabase
+      .from("users")
+      .select("id")
+      .eq("daycare_id", profile.daycare_id ?? "");
+    const { data } = await supabase
+      .from("posts")
+      .select("id")
+      .eq("id", postId)
+      .in(
+        "author_id",
+        (users ?? []).map((user) => user.id),
+      );
+    if ((data ?? []).length === 0) return null;
+  }
+
+  const commentSelect = POST_SELECT.replace(
+    "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role)),",
+    "",
+  );
+  const { data, error } = await supabase
+    .from("posts")
+    .select(commentSelect)
+    .eq("id", postId);
+  if (error) throw new Error(error.message);
+
+  const { data: commentRows, error: commentError } = await supabase
+    .from("comments")
+    .select("id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name, role)")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true })
+    .range(commentOffset, commentOffset + commentLimit - 1);
+  if (commentError) throw new Error(commentError.message);
+
+  const { count: totalComments } = await supabase
+    .from("comments")
+    .select("id", { count: "exact", head: true })
+    .eq("post_id", postId);
+
+  const row = {
+    ...(data[0] as unknown as RawPostRow),
+    comments: (commentRows ?? []) as unknown as RawPostRow["comments"],
+  };
+  const post = toViewModel(row, userId);
+  return { ...post, commentTotal: totalComments ?? post.comments.length };
 }
 
 // Filtrado por rol a nivel server (RLS queda simple — gap documentado).
@@ -171,7 +312,7 @@ export async function fetchPosts(
       )
       .sort((a, b) => (a.published_at < b.published_at ? 1 : -1))
       .slice(offset, offset + limit);
-    return { posts: merged.map(toViewModel), hasMore: merged.length === limit };
+    return { posts: merged.map((row) => toViewModel(row, userId)), hasMore: merged.length === limit };
   }
 
   // Staff/admin: posts de su guardería. Todo post es de un author_id de
@@ -191,6 +332,6 @@ export async function fetchPosts(
     .range(offset, offset + limit - 1);
   if (error) throw new Error(error.message);
 
-  const posts = (data as unknown as RawPostRow[]).map(toViewModel);
+  const posts = (data as unknown as RawPostRow[]).map((row) => toViewModel(row, userId));
   return { posts, hasMore: posts.length === limit };
 }

@@ -234,7 +234,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No se pudo leer el post" }, { status: 500 });
     }
 
-    return NextResponse.json({ post: toViewModel(raw as unknown as RawPostRow) }, { status: 201 });
+    return NextResponse.json({ post: toViewModel(raw as unknown as RawPostRow, auth.user.id) }, { status: 201 });
   } catch (error) {
     console.error("POST /api/posts", error);
     return NextResponse.json(

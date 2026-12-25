@@ -12,6 +12,7 @@ export interface PostCommentVM {
   id: string;
   authorId: string;
   authorName: string;
+  authorRole?: string | null; // rol del autor (detalle, SPEC 17)
   body: string;
   createdAt: string; // ISO
 }
@@ -29,6 +30,8 @@ export interface PostViewModel {
   photos: PostPhotoVM[];
   reactionCount: number;
   reactedByMe: boolean;
+  reactionUsers?: string[]; // full_name de hasta 3 usuarios que reaccionaron
+  commentTotal?: number; // total real de comentarios (detalle, SPEC 17)
   comments: PostCommentVM[];
 }
 
@@ -106,17 +109,19 @@ export interface PostRowLike {
   post_rooms: Array<{ rooms: { name: string } | null } | null> | null;
   post_photos: Array<Pick<PostPhotoVM, "id" | "url" | "position">> | null;
   reactions: Array<{ count: number }> | null;
-  my_reaction: Array<unknown> | null;
+  my_reaction: Array<{ user_id: string }> | null;
+  reaction_users?: Array<{ user_id: string; users: { full_name: string } | null } | null> | null;
   comments: Array<{
     id: string;
     author_id: string;
     body: string;
     created_at: string;
     author_name: string | null;
+    author_role?: string | null;
   }> | null;
 }
 
-export function mapPostRow(row: PostRowLike): PostViewModel {
+export function mapPostRow(row: PostRowLike, viewerId: string): PostViewModel {
   const authorName = row.author_name ?? "Usuario";
   return {
     id: row.id,
@@ -138,11 +143,20 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
       position: photo.position,
     })),
     reactionCount: row.reactions?.[0]?.count ?? 0,
-    reactedByMe: (row.my_reaction ?? []).length > 0,
+    // reactedByMe es del usuario de la sesión: el embed my_reaction trae los
+    // user_ids de TODAS las reacciones — hay que filtrar por viewerId
+    // (antes length > 0 marcaba el corazón activo por reacciones ajenas).
+    reactedByMe: (row.my_reaction ?? []).some(
+      (reaction) => reaction.user_id === viewerId,
+    ),
+    reactionUsers: (row.reaction_users ?? [])
+      .map((reaction) => reaction?.users?.full_name)
+      .filter((name): name is string => Boolean(name)),
     comments: (row.comments ?? []).map((comment) => ({
       id: comment.id,
       authorId: comment.author_id,
       authorName: comment.author_name ?? "Usuario",
+      authorRole: comment.author_role ?? null,
       body: comment.body,
       createdAt: comment.created_at,
     })),
