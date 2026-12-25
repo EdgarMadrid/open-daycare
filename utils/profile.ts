@@ -3,6 +3,8 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 
+export { isStaffRole } from "./roles";
+
 export interface ViewerProfile {
   id: string;
   name: string;

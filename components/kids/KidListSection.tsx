@@ -4,9 +4,10 @@ import { KidCard } from "./KidCard";
 interface KidListSectionProps {
   kids: MockKid[];
   label?: string;
+  hrefBase?: string;
 }
 
-export function KidListSection({ kids, label = "SALA SOLES" }: KidListSectionProps) {
+export function KidListSection({ kids, label = "SALA SOLES", hrefBase = "/kids" }: KidListSectionProps) {
   return (
     <section>
       <div className="mb-[14px] flex items-center gap-3">
@@ -20,7 +21,7 @@ export function KidListSection({ kids, label = "SALA SOLES" }: KidListSectionPro
       </div>
       <div className="grid gap-[14px] md:grid-cols-2">
         {kids.map((kid) => (
-          <KidCard key={kid.id} kid={kid} />
+          <KidCard key={kid.id} kid={kid} hrefBase={hrefBase} />
         ))}
       </div>
     </section>

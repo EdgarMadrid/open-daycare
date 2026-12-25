@@ -6,9 +6,10 @@ import type { ViewerProfile } from "@/utils/profile";
 
 interface SidebarDrawerProps {
   profile: ViewerProfile | null;
+  variant?: "staff" | "family";
 }
 
-export function SidebarDrawer({ profile }: SidebarDrawerProps) {
+export function SidebarDrawer({ profile, variant = "staff" }: SidebarDrawerProps) {
   const { open, closeDrawer } = useDrawer();
   return (
     <>
@@ -23,7 +24,7 @@ export function SidebarDrawer({ profile }: SidebarDrawerProps) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <Sidebar onNavigate={closeDrawer} profile={profile} />
+        <Sidebar onNavigate={closeDrawer} profile={profile} variant={variant} />
       </div>
     </>
   );

@@ -5,62 +5,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { createClient, getUserRole } from "@/utils/supabase/server";
-import {
-  AVATAR_PALETTE,
-  MONTHS_ES,
-  type MockKid,
-} from "@/data/mock-kids";
+import { childRowToMockKid } from "@/utils/kid-view";
+import { type MockKid } from "@/data/mock-kids";
 
-// Mapeo centralizado de filas de `children` (join rooms) al tipo MockKid
-// que renderiza KidsBoard. Los mocks de /kids se retiran en este spec.
-async function childRowToMockKid(
-  row: {
-    id: string;
-    full_name: string;
-    birth_date: string;
-    medical_notes: string | null;
-    allergy_tags: string[];
-    room_name: string;
-  },
-  index: number,
-): Promise<MockKid> {
-  // Age is request-time data under cacheComponents (prerender would
-  // capture an unstable Date.now()).
-  await io();
-  const [year, month, day] = row.birth_date.split("-").map(Number);
-
-  const birth = new Date(year, month - 1, day);
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const beforeBirthday =
-    today.getMonth() < birth.getMonth() ||
-    (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
-  if (beforeBirthday) age -= 1;
-
-  const firstName = row.full_name.trim().split(/\s+/)[0];
-  const [color, textColor] = AVATAR_PALETTE[index % AVATAR_PALETTE.length];
-  const firstAllergy = row.allergy_tags[0];
-
-  return {
-    id: row.id,
-    firstName,
-    fullName: row.full_name,
-    initials: firstName.charAt(0).toUpperCase(),
-    avatarColor: color,
-    avatarTextColor: textColor,
-    age,
-    ageLabel: `${age} ${age === 1 ? "año" : "años"}`,
-    room: row.room_name,
-    linkedParentsLabel: "sin padres vinculados",
-    tag: firstAllergy
-      ? { type: "allergy", label: firstAllergy.toUpperCase() }
-      : undefined,
-    allergiesNote: row.medical_notes ?? undefined,
-    birthDate: `${day} ${MONTHS_ES[month - 1]} ${year}`,
-    admission: `${MONTHS_ES[today.getMonth()]} ${today.getFullYear()}`,
-    parents: [],
-  };
-}
+// Los mocks de /kids se retiran en este spec (SPEC 10). El mapeo de filas
+// a MockKid vive en utils/kid-view (compartido con /family/kids).
 
 export default function KidsPage() {
   return (
@@ -87,10 +36,10 @@ async function KidsContent() {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  // Children data is staff-only: parents are bounced to the feed.
+  // Children data is staff-only: parents are bounced to their family panel.
   const role = await getUserRole(cookieStore);
   if (role === "parent") {
-    redirect("/");
+    redirect("/family/kids");
   }
 
   const [kidsResult, roomsResult] = await Promise.all([

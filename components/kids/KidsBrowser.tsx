@@ -8,6 +8,7 @@ import { KidListSection } from "./KidListSection";
 interface KidsBrowserProps {
   kids: MockKid[];
   rooms: string[];
+  hrefBase?: string;
 }
 
 const chipActiveClass =
@@ -15,7 +16,7 @@ const chipActiveClass =
 const chipInactiveClass =
   "cursor-pointer border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-[11px] py-[5px] text-[12px] font-bold text-[#94887B] hover:border-[#F2A78E]";
 
-export function KidsBrowser({ kids, rooms }: KidsBrowserProps) {
+export function KidsBrowser({ kids, rooms, hrefBase = "/kids" }: KidsBrowserProps) {
   const [query, setQuery] = useState("");
   const [room, setRoom] = useState<string | null>(null); // null = todas
 
@@ -67,7 +68,7 @@ export function KidsBrowser({ kids, rooms }: KidsBrowserProps) {
         />
       </div>
       {filtered.length > 0 ? (
-        <KidListSection kids={filtered} label={room ? `SALA ${room.toUpperCase()}` : "TODAS LAS SALAS"} />
+        <KidListSection kids={filtered} label={room ? `SALA ${room.toUpperCase()}` : "TODAS LAS SALAS"} hrefBase={hrefBase} />
       ) : (
         <p className="text-[14.5px] text-[#94887B]">
           {room || normalized

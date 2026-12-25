@@ -5,9 +5,10 @@ import type { MockKid } from "@/data/mock-kids";
 
 interface KidProfileHeaderProps {
   kid: MockKid;
+  hideEdit?: boolean;
 }
 
-export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
+export function KidProfileHeader({ kid, hideEdit }: KidProfileHeaderProps) {
   return (
     <div className="flex items-center gap-[18px]">
       <Avatar
@@ -25,20 +26,22 @@ export function KidProfileHeader({ kid }: KidProfileHeaderProps) {
           {kid.ageLabel} · Sala {kid.room}
         </p>
       </div>
-      <Link
-        href="/agregar-nino"
-        className="flex-none rounded-xl border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-4 py-[9px] text-[14px] font-bold text-[#6E6359]"
-      >
-        Editar
-      </Link>
+      {!hideEdit && (
+        <Link
+          href="/agregar-nino"
+          className="flex-none rounded-xl border-[1.5px] border-[#ECE0D0] bg-[#FFFDF9] px-4 py-[9px] text-[14px] font-bold text-[#6E6359]"
+        >
+          Editar
+        </Link>
+      )}
     </div>
   );
 }
 
-export function KidBackLink() {
+export function KidBackLink({ href = "/kids" }: { href?: string }) {
   return (
     <Link
-      href="/kids"
+      href={href}
       className="mb-5 flex items-center gap-[7px] text-[14px] font-bold text-[#94887B]"
     >
       <Icon name="chevron-left" size={18} strokeWidth={2.2} />

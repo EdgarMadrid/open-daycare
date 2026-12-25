@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { isStaffRole } from "@/utils/roles";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -65,13 +66,35 @@ export async function updateSession(request: NextRequest) {
   // /auth/activate-account must stay reachable while authenticated: revisiting
   // an already-used invite link should show "link no activo", not bounce to the feed.
   if (path === "/auth/login") {
+    const { data: loginRoleRow } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", data.user!.id)
+      .maybeSingle();
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = isStaffRole(loginRoleRow?.role) ? "/" : "/family";
     return NextResponse.redirect(url);
   }
 
-  // IMPORTANT: You *must* return the supabaseResponse object as it is. If you
-  // create a new response object with NextResponse.next() and try to copy
-  // cookies, it won't work.
-  return supabaseResponse;
+  // Cross-role redirect (SPEC 13): staff lives on "/" and "/kids/*",
+  // parents on "/family/*". A user without a row in `users` (or with an
+  // unknown role) is treated as a parent — safe default.
+  const { data: roleRow } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", data.user!.id)
+    .maybeSingle();
+  const staff = isStaffRole(roleRow?.role);
+  const isStaffArea = !path.startsWith("/family");
+
+  if (staff === isStaffArea) {
+    // IMPORTANT: You *must* return the supabaseResponse object as it is. If you
+    // create a new response object with NextResponse.next() and try to copy
+    // cookies, it won't work.
+    return supabaseResponse;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = staff ? "/" : "/family";
+  return NextResponse.redirect(url);
 }
