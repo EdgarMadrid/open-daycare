@@ -161,13 +161,16 @@ function CarouselDots({ count, index, onNavigate, light }: CarouselDotsProps) {
 interface PhotoGridProps {
   photos: PostPhotoVM[];
   postBody: string;
+  // false en el feed (SPEC 17): las fotos no abren el viewer — el click
+  // navega al detalle (la tarjeta es un Link y el viewer vive ahí).
+  expand?: boolean;
 }
 
 // ≤3 fotos: grid del mockup (1 grande; 2 dos columnas; 3 grande + 2 apiladas).
 // >3 fotos: carrusel inline (wipe, drag con mouse, dots y auto-avance 15s);
 // click en la foto abre el viewer fullscreen. Click abre el viewer con
 // prev/next y teclado en ambos casos.
-export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
+export function PhotoGrid({ photos, postBody, expand = true }: PhotoGridProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (photos.length === 0) return null;
@@ -176,7 +179,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
     return (
       <>
         <div className="mb-1">
-          <InlineCarousel photos={photos} onOpenViewer={setOpenIndex} />
+          <InlineCarousel photos={photos} onOpenViewer={expand ? setOpenIndex : undefined} />
         </div>
         {openIndex !== null && (
           <PhotoViewer
@@ -199,7 +202,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
         {photos.length === 3 ? (
           <button
             type="button"
-            onClick={() => setOpenIndex(0)}
+            onClick={expand ? () => setOpenIndex(0) : undefined}
             className="relative row-span-2 h-[260px] overflow-hidden rounded-[16px]"
           >
             <Image src={photos[0].url} alt="" fill sizes="(max-width: 768px) 100vw, 640px" className="object-cover" />
@@ -213,7 +216,7 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
               <button
                 key={photo.id}
                 type="button"
-                onClick={() => setOpenIndex(realIndex)}
+                onClick={expand ? () => setOpenIndex(realIndex) : undefined}
                 className={
                   photos.length === 1
                     ? "relative h-[300px] overflow-hidden rounded-[16px]"
@@ -247,12 +250,12 @@ export function PhotoGrid({ photos, postBody }: PhotoGridProps) {
 
 interface InlineCarouselProps {
   photos: PostPhotoVM[];
-  onOpenViewer: (index: number) => void;
+  onOpenViewer?: (index: number) => void;
 }
 
 // Carrusel embebido en el post (más de 3 fotos): cambia de foto en foto sin
 // expandir; click en la foto abre el viewer fullscreen.
-function InlineCarousel({ photos, onOpenViewer }: InlineCarouselProps) {
+function InlineCarousel({ photos, onOpenViewer }: { photos: PostPhotoVM[]; onOpenViewer?: (index: number) => void }) {
   // Índice interno (no controlado); onNavigate es noop.
   const { index, navigate, trackStyle, onPointerDown, onPointerMove, onPointerUp } =
     useCarousel(photos.length, () => {});
