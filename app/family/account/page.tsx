@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/family/LogoutButton";
 import { fetchFamilyKids } from "@/data/family-kids";
 import { initialsFromName, avatarColorsFor } from "@/data/posts";
 import { createClient } from "@/utils/supabase/server";
+import { getSupportEmail } from "@/data/support";
 
 // Mi cuenta de familia (SPEC 15, mockup familia-cuenta.dc.html). Solo parents
 // (guard del layout/proxy, SPEC 13); sin sesión → login (proxy).
@@ -136,7 +137,7 @@ async function AccountContent() {
         labels={["Avisos cuando se publica algo", "Resumen diario (19:00)"]}
       />
 
-      {/* Filas estáticas: navegación en specs futuros. */}
+      {/* Contraseña: modal en paso 3. Ayuda y soporte: mailto (SPEC 16). */}
       <div className="mb-[18px] overflow-hidden rounded-[18px] border border-[#ECE0D0] bg-[#FFFDF9]">
         <div className="flex items-center justify-between border-b border-[#F0E6D8] px-[22px] py-4">
           <span className="text-[15px] font-semibold text-[#4A4038]">
@@ -144,12 +145,15 @@ async function AccountContent() {
           </span>
           <Icon name="chevron-right" size={18} className="text-[#CBB89F]" />
         </div>
-        <div className="flex items-center justify-between px-[22px] py-4">
+        <a
+          href={`mailto:${getSupportEmail()}`}
+          className="flex items-center justify-between px-[22px] py-4"
+        >
           <span className="text-[15px] font-semibold text-[#4A4038]">
             Ayuda y soporte
           </span>
           <Icon name="chevron-right" size={18} className="text-[#CBB89F]" />
-        </div>
+        </a>
       </div>
 
       <LogoutButton />
