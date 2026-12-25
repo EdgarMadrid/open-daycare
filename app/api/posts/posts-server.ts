@@ -27,20 +27,23 @@ export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "commen
   }> | null;
 };
 
-export function toViewModel(row: RawPostRow): PostViewModel {
-  return mapPostRow({
-    ...row,
-    room_name: row.room?.name ?? null,
-    author_name: row.author?.full_name ?? null,
-    comments: (row.comments ?? []).map((comment) => ({
-      id: comment.id,
-      author_id: comment.author_id,
-      body: comment.body,
-      created_at: comment.created_at,
-      author_name: comment.author?.full_name ?? null,
-      author_role: comment.author?.role ?? null,
-    })),
-  });
+export function toViewModel(row: RawPostRow, viewerId: string): PostViewModel {
+  return mapPostRow(
+    {
+      ...row,
+      room_name: row.room?.name ?? null,
+      author_name: row.author?.full_name ?? null,
+      comments: (row.comments ?? []).map((comment) => ({
+        id: comment.id,
+        author_id: comment.author_id,
+        body: comment.body,
+        created_at: comment.created_at,
+        author_name: comment.author?.full_name ?? null,
+        author_role: comment.author?.role ?? null,
+      })),
+    },
+    viewerId,
+  );
 }
 
 export interface ProfileLike {
@@ -180,7 +183,7 @@ export async function fetchPostById(
     ...(data[0] as unknown as RawPostRow),
     comments: (commentRows ?? []) as unknown as RawPostRow["comments"],
   };
-  const post = toViewModel(row);
+  const post = toViewModel(row, userId);
   return { ...post, commentTotal: totalComments ?? post.comments.length };
 }
 
@@ -309,7 +312,7 @@ export async function fetchPosts(
       )
       .sort((a, b) => (a.published_at < b.published_at ? 1 : -1))
       .slice(offset, offset + limit);
-    return { posts: merged.map(toViewModel), hasMore: merged.length === limit };
+    return { posts: merged.map((row) => toViewModel(row, userId)), hasMore: merged.length === limit };
   }
 
   // Staff/admin: posts de su guardería. Todo post es de un author_id de
@@ -329,6 +332,6 @@ export async function fetchPosts(
     .range(offset, offset + limit - 1);
   if (error) throw new Error(error.message);
 
-  const posts = (data as unknown as RawPostRow[]).map(toViewModel);
+  const posts = (data as unknown as RawPostRow[]).map((row) => toViewModel(row, userId));
   return { posts, hasMore: posts.length === limit };
 }

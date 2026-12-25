@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/AppShell";
 import { PostCardHeader } from "@/components/feed/PostCardHeader";
 import { PhotoGrid } from "@/components/feed/PhotoGrid";
-import { PostDetailInteractions } from "@/components/feed/PostDetailInteractions";
+import { PostDetailActions } from "@/components/feed/PostDetailActions";
+import { PostDetailComments } from "@/components/feed/PostDetailComments";
 import { createClient } from "@/utils/supabase/server";
 import { fetchPostById } from "@/app/api/posts/posts-server";
 import { audienceLabel } from "@/data/posts";
@@ -18,14 +19,13 @@ interface PostDetailPageProps {
 
 // Detalle de publicación (SPEC 17): ruta única para ambos roles. El guard
 // decide qué se ve (404 si el post no es visible según rol) y el AppShell
-// renderiza el Sidebar según el rol.
+// renderiza el Sidebar según el rol (el perfil se resuelve dentro, antes de
+// montar el shell, para elegir la variante correcta).
 export default function PostDetailPage({ params, searchParams }: PostDetailPageProps) {
   return (
-    <AppShell>
-      <Suspense fallback={<PostDetailFallback />}>
-        <PostDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
-    </AppShell>
+    <Suspense fallback={<PostDetailFallback />}>
+      <PostDetailContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -64,7 +64,8 @@ async function PostDetailContent({ params, searchParams }: PostDetailPageProps) 
     : "/";
 
   return (
-    <div className="mx-auto w-full max-w-[680px] px-5 pb-20 pt-[34px] sm:px-10">
+    <AppShell variant={isParent ? "family" : "staff"}>
+      <div className="mx-auto w-full max-w-[680px] px-5 pb-20 pt-[34px] sm:px-10">
       <Link
         href={backHref}
         className="mb-[18px] flex items-center gap-[7px] text-[14px] font-bold text-[#94887B]"
@@ -84,8 +85,10 @@ async function PostDetailContent({ params, searchParams }: PostDetailPageProps) 
         <div className="mt-4">
           <PhotoGrid photos={post.photos} postBody={post.body} />
         </div>
-        <PostDetailInteractions post={post} />
+        <PostDetailActions post={post} />
       </article>
-    </div>
+      <PostDetailComments post={post} />
+        </div>
+      </AppShell>
   );
 }

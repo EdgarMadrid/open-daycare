@@ -148,7 +148,7 @@ export async function PATCH(
       return NextResponse.json({ error: "No se pudo leer el post" }, { status: 500 });
     }
 
-    return NextResponse.json({ post: toViewModel(raw as unknown as RawPostRow) });
+    return NextResponse.json({ post: toViewModel(raw as unknown as RawPostRow, auth.user.id) });
   } catch (error) {
     console.error("PATCH /api/posts/[id]", error);
     return NextResponse.json(

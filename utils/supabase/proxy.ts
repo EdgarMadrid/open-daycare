@@ -85,6 +85,12 @@ export async function updateSession(request: NextRequest) {
     .eq("id", data.user!.id)
     .maybeSingle();
   const staff = isStaffRole(roleRow?.role);
+  // `/posts/*` (detalle de publicación, SPEC 17) es compartida para ambos
+  // roles: el guard por rol vive en la página (fetchPostById → 404 si el
+  // post no es visible). Early-return antes del redirect cross-role.
+  if (path.startsWith("/posts")) {
+    return supabaseResponse;
+  }
   const isStaffArea = !path.startsWith("/family");
 
   if (staff === isStaffArea) {

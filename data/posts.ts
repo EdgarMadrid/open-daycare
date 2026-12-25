@@ -109,7 +109,7 @@ export interface PostRowLike {
   post_rooms: Array<{ rooms: { name: string } | null } | null> | null;
   post_photos: Array<Pick<PostPhotoVM, "id" | "url" | "position">> | null;
   reactions: Array<{ count: number }> | null;
-  my_reaction: Array<unknown> | null;
+  my_reaction: Array<{ user_id: string }> | null;
   reaction_users?: Array<{ user_id: string; users: { full_name: string } | null } | null> | null;
   comments: Array<{
     id: string;
@@ -121,7 +121,7 @@ export interface PostRowLike {
   }> | null;
 }
 
-export function mapPostRow(row: PostRowLike): PostViewModel {
+export function mapPostRow(row: PostRowLike, viewerId: string): PostViewModel {
   const authorName = row.author_name ?? "Usuario";
   return {
     id: row.id,
@@ -143,7 +143,12 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
       position: photo.position,
     })),
     reactionCount: row.reactions?.[0]?.count ?? 0,
-    reactedByMe: (row.my_reaction ?? []).length > 0,
+    // reactedByMe es del usuario de la sesión: el embed my_reaction trae los
+    // user_ids de TODAS las reacciones — hay que filtrar por viewerId
+    // (antes length > 0 marcaba el corazón activo por reacciones ajenas).
+    reactedByMe: (row.my_reaction ?? []).some(
+      (reaction) => reaction.user_id === viewerId,
+    ),
     reactionUsers: (row.reaction_users ?? [])
       .map((reaction) => reaction?.users?.full_name)
       .filter((name): name is string => Boolean(name)),

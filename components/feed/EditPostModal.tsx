@@ -59,16 +59,30 @@ export function EditPostModal({ post, onClose, onSaved }: EditPostModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-6 py-10"
-      onClick={onClose}
+      onClick={(event) => {
+        // El modal vive dentro del <Link> del PostCard (SPEC 17): sin
+        // preventDefault el click dispara la navegación nativa y aborta
+        // el PATCH de guardado.
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }}
     >
       <div
-        onClick={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         className="w-full max-w-[580px] overflow-hidden rounded-[24px] border border-[#ECE0D0] bg-[#FBF4EC] shadow-[0_20px_50px_-24px_rgba(63,54,46,.35)] outline-none"
       >
         <div className="flex items-center justify-between border-b border-[#ECE0D0] px-[26px] py-5">
           <button
             type="button"
-            onClick={onClose}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onClose();
+            }}
             className="text-[15px] font-bold text-[#94887B]"
           >
             Cancelar
@@ -78,7 +92,11 @@ export function EditPostModal({ post, onClose, onSaved }: EditPostModalProps) {
           </span>
           <button
             type="button"
-            onClick={handleSave}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              handleSave();
+            }}
             disabled={saving}
             className="flex items-center gap-2 text-[15px] font-extrabold text-[#D9583C] disabled:opacity-60"
           >
@@ -99,7 +117,11 @@ export function EditPostModal({ post, onClose, onSaved }: EditPostModalProps) {
                 <button
                   key={option.type}
                   type="button"
-                  onClick={() => setType(option.type)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setType(option.type);
+                  }}
                   className={`rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-extrabold ${
                     active ? "border-[#3F362E]" : "border-transparent"
                   }`}
