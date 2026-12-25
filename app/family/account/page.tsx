@@ -5,10 +5,13 @@ import { io } from "next/cache";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { NotificationToggles } from "@/components/family/NotificationToggles";
+import { EditNameButton } from "@/components/family/EditNameModal";
+import { ChangePasswordRow } from "@/components/family/ChangePasswordModal";
 import { LogoutButton } from "@/components/family/LogoutButton";
 import { fetchFamilyKids } from "@/data/family-kids";
 import { initialsFromName, avatarColorsFor } from "@/data/posts";
 import { createClient } from "@/utils/supabase/server";
+import { getSupportEmail } from "@/data/support";
 
 // Mi cuenta de familia (SPEC 15, mockup familia-cuenta.dc.html). Solo parents
 // (guard del layout/proxy, SPEC 13); sin sesión → login (proxy).
@@ -43,7 +46,7 @@ async function AccountContent() {
 
   const { data: profile } = await supabase
     .from("users")
-    .select("role, full_name")
+    .select("role, full_name, notify_on_post, daily_summary_enabled")
     .eq("id", auth.user.id)
     .maybeSingle();
 
@@ -68,7 +71,7 @@ async function AccountContent() {
         </h1>
       </div>
 
-      {/* Tarjeta de perfil. Editar: fuera de este spec. */}
+      {/* Tarjeta de perfil. Editar → EditNameModal (SPEC 16). */}
       <div className="mb-[18px] flex items-center gap-[18px] rounded-[18px] border border-[#ECE0D0] bg-[#FFFDF9] px-[22px] py-5">
         <Avatar
           initials={initialsFromName(name)}
@@ -84,13 +87,7 @@ async function AccountContent() {
           <div className="text-[14px] text-[#94887B]">{email}</div>
           <div className="mt-[2px] text-[13px] text-[#A89A8B]">{meta}</div>
         </div>
-        <button
-          type="button"
-          disabled
-          className="cursor-not-allowed rounded-xl border-[1.5px] border-[#ECE0D0] bg-white px-4 py-[9px] text-[14px] font-extrabold text-[#6E6359] opacity-70"
-        >
-          Editar
-        </button>
+        <EditNameButton currentName={name} email={email} />
       </div>
 
       {/* MIS HIJOS: datos reales de parent_children → children. */}
@@ -134,22 +131,22 @@ async function AccountContent() {
 
       <NotificationToggles
         labels={["Avisos cuando se publica algo", "Resumen diario (19:00)"]}
+        initialValues={[profile?.notify_on_post ?? true, profile?.daily_summary_enabled ?? true]}
+        userId={auth.user.id}
       />
 
-      {/* Filas estáticas: navegación en specs futuros. */}
+      {/* Contraseña: modal (SPEC 16). Ayuda y soporte: mailto (SPEC 16). */}
       <div className="mb-[18px] overflow-hidden rounded-[18px] border border-[#ECE0D0] bg-[#FFFDF9]">
-        <div className="flex items-center justify-between border-b border-[#F0E6D8] px-[22px] py-4">
-          <span className="text-[15px] font-semibold text-[#4A4038]">
-            Cambiar contraseña
-          </span>
-          <Icon name="chevron-right" size={18} className="text-[#CBB89F]" />
-        </div>
-        <div className="flex items-center justify-between px-[22px] py-4">
+        <ChangePasswordRow />
+        <a
+          href={`mailto:${getSupportEmail()}`}
+          className="flex items-center justify-between px-[22px] py-4"
+        >
           <span className="text-[15px] font-semibold text-[#4A4038]">
             Ayuda y soporte
           </span>
           <Icon name="chevron-right" size={18} className="text-[#CBB89F]" />
-        </div>
+        </a>
       </div>
 
       <LogoutButton />
