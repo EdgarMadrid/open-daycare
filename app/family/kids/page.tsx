@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { io } from "next/cache";
 import { KidsBrowser } from "@/components/kids/KidsBrowser";
 import { createClient } from "@/utils/supabase/server";
-import { childRowToMockKid } from "@/utils/kid-view";
+import { childRowToMockKid, fetchParentsCounts } from "@/utils/kid-view";
 import type { MockKid } from "@/data/mock-kids";
 
 // Hijos del parent autenticado vía parent_children (SPEC 11). Vista sin
@@ -50,6 +50,9 @@ async function FamilyKidsContent() {
       } | null;
     }>;
 
+    const parentsCounts = await fetchParentsCounts(
+      rows.filter((link) => link.child).map((link) => link.child!.id),
+    );
     kids = await Promise.all(
       rows
         .filter((link) => link.child)
@@ -67,6 +70,7 @@ async function FamilyKidsContent() {
                   : link.child!.room)?.name ?? "—",
             },
             index,
+            parentsCounts.get(link.child!.id) ?? 0,
           ),
         ),
     );

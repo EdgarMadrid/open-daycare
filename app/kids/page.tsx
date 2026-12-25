@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { createClient, getUserRole } from "@/utils/supabase/server";
-import { childRowToMockKid } from "@/utils/kid-view";
+import { childRowToMockKid, fetchParentsCounts } from "@/utils/kid-view";
 import { type MockKid } from "@/data/mock-kids";
 
 // Los mocks de /kids se retiran en este spec (SPEC 10). El mapeo de filas
@@ -62,6 +62,9 @@ async function KidsContent() {
   }
 
   const childrenRows = (kidsResult.data ?? []) as unknown as ChildRow[];
+  const parentsCounts = await fetchParentsCounts(
+    childrenRows.map((row) => row.id),
+  );
   const kids: MockKid[] = await Promise.all(
     childrenRows.map(async (row, index) =>
       childRowToMockKid(
@@ -74,6 +77,7 @@ async function KidsContent() {
         room_name: (Array.isArray(row.room) ? row.room[0] : row.room)?.name ?? "—",
       },
       index,
+      parentsCounts.get(row.id) ?? 0,
     ),
     ),
   );

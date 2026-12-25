@@ -4,6 +4,15 @@ This directory holds the local configuration for your Supabase project, along wi
 
 Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
+## Credenciales de prueba (SOLO desarrollo)
+
+> ⚠️ No usar en producción. Solo para pruebas locales / E2E con Playwright.
+
+| Rol | Email | Contraseña |
+| --- | --- | --- |
+| Staff | `emadridpol@gmail.com` | `Daycare#2027` |
+| Parent | `emadrid110@hotmail.com` | `Daycare#2027` |
+
 [Supabase](https://supabase.com) is an open source Postgres development platform.
 
 ## Patrón de migraciones (OpenDayCare)
