@@ -92,3 +92,15 @@ En `.env` (placeholders en `.env.template`):
 - View model compartido: `data/posts.ts` (`PostViewModel`, `mapPostRow`, `formatRelativeTime` es-AR, colores de avatar derivados del nombre). El feed (`app/page.tsx` server + `components/feed/FeedList.tsx`) ya no consume `MOCK_POSTS`.
 - Interacciones desde la app: reacción ❤️ toggle optimista (insert/delete en `reactions` con browser client), comentarios inline con insert optimista y rollback, grid de fotos 1/2/3/4 con viewer fullscreen (teclado ←/→, Escape, click fuera), paginación "Cargar más" y modal "Nueva publicación" con pills reales de `children`/`rooms` y file picker con previews (máx 4).
 - Usuario parent de prueba: `emadrid110@hotmail.com` (password `Daycare#2027`; vinculada a un hijo por SPEC 11). Staff: `emadridpol@gmail.com` / `Daycare#2027` (uuid `…0011`).
+
+### Estado SPEC 14 (avisos / actividad)
+
+- `0009_create_activity_events` aplicada al remoto vía MCP: tabla `public.activity_events` (log inmutable de eventos por guardería), índice `(daycare_id, created_at desc)` para la paginación y unique parcial `(type, payload->>'source_id')` que hace idempotente el backfill (triggers y backfill comparten `source_id`).
+- **RLS:** solo `activity_select_same_daycare` (SELECT para `authenticated`, filtrado por `daycare_id` del usuario en `public.users`). **Sin políticas de insert/update/delete para usuarios**: la tabla es read-only; solo escriben las funciones `security definer`.
+- **4 triggers** (`security definer`, `search_path = ''`, helper común `insert_activity_event` con `on conflict do nothing`):
+  - `on_comment_insert_activity` (AFTER INSERT `comments`) → evento `comment` (payload: `source_id`, `post_id`, `post_author_name`).
+  - `on_reaction_insert_activity` (AFTER INSERT `reactions`) → evento `reaction` (mismo payload).
+  - `on_post_insert_activity` (AFTER INSERT `posts`) → evento `post` (payload: `source_id`, `post_type`).
+  - `on_invitation_accepted_activity` (AFTER UPDATE `invitations`) → evento `activation` solo en la transición a `accepted` (`old.status is distinct from 'accepted'`); payload: `source_id`, `child_id`, `child_name`. El actor es el padre (lookup por email en `auth.users`; fallback al nombre de la invitación).
+- **Backfill** en la misma migración: eventos históricos desde `comments`/`reactions`/`posts`/invitaciones `accepted` existentes, idempotente por `not exists` contra el `source_id` (segunda corrida = no-op).
+- App: `data/activity.ts` (view model `ActivityEventVM` + `fetchActivity`, single query paginada), `app/api/activity/route.ts` (`GET /api/activity?limit=20&offset=0` → `{ events, hasMore }`, staff only con `isStaffRole` — 403 para parents, además de la RLS) y `/avisos` (`app/avisos/page.tsx` + `components/activity/ActivityList.tsx`, solo staff: sin sesión → login, parent → `/family`). Items sin links (navegación diferida a spec futuro).
