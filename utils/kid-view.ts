@@ -7,6 +7,41 @@ import { createClient } from "@/utils/supabase/server";
 // Mapeo centralizado de filas de `children` (join rooms) al tipo MockKid que
 // renderiza las pantallas de staff y de familia. Compartido por /kids y
 // /family/kids para no duplicar la lógica de edad/avatario.
+// Etiqueta de la tarjeta: "N padres vinculados" | "1 padre vinculado" |
+// "sin padres vinculados" (SPEC 02). Cuenta vinculaciones reales (activas)
+// e invitaciones pendientes.
+function linkedParentsLabel(count: number): string {
+  if (count === 0) return "sin padres vinculados";
+  if (count === 1) return "1 padre vinculado";
+  return `${count} padres vinculados`;
+}
+
+// Cuenta, en batch, vinculaciones activas + invitaciones pendientes por niño.
+// Evita N+1: las listas de /kids y /family/kids la llaman una vez con todos
+// los ids y pasan el conteo a childRowToMockKid.
+export async function fetchParentsCounts(
+  childIds: string[],
+): Promise<Map<string, number>> {
+  if (childIds.length === 0) return new Map();
+  const supabase = await createClient(await cookies());
+  const [linksResult, invitesResult] = await Promise.all([
+    supabase.from("parent_children").select("child_id").in("child_id", childIds),
+    supabase
+      .from("invitations")
+      .select("child_id")
+      .in("child_id", childIds)
+      .eq("status", "pending"),
+  ]);
+  const counts = new Map<string, number>();
+  for (const link of linksResult.data ?? []) {
+    counts.set(link.child_id, (counts.get(link.child_id) ?? 0) + 1);
+  }
+  for (const invite of invitesResult.data ?? []) {
+    counts.set(invite.child_id, (counts.get(invite.child_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
 export async function childRowToMockKid(
   row: {
     id: string;
@@ -17,6 +52,7 @@ export async function childRowToMockKid(
     room_name: string;
   },
   index: number,
+  parentsCount = 0,
 ): Promise<MockKid> {
   // Age is request-time data under cacheComponents (prerender would
   // capture an unstable Date.now()).
@@ -45,7 +81,7 @@ export async function childRowToMockKid(
     age,
     ageLabel: `${age} ${age === 1 ? "año" : "años"}`,
     room: row.room_name,
-    linkedParentsLabel: "sin padres vinculados",
+    linkedParentsLabel: linkedParentsLabel(parentsCount),
     tag: firstAllergy
       ? { type: "allergy", label: firstAllergy.toUpperCase() }
       : undefined,
@@ -167,7 +203,7 @@ export async function findKid(id: string): Promise<MockKid | undefined> {
       age,
       ageLabel: `${age} ${age === 1 ? "año" : "años"}`,
       room: roomName,
-      linkedParentsLabel: "sin padres vinculados",
+      linkedParentsLabel: linkedParentsLabel(parents.length),
       tag: firstAllergy
         ? { type: "allergy", label: firstAllergy.toUpperCase() }
         : undefined,
