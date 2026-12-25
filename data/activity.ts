@@ -57,6 +57,9 @@ export async function fetchActivity(
     .from("activity_events")
     .select("id, type, actor_name, payload, created_at")
     .order("created_at", { ascending: false })
+    // Tie-break: con created_at empatado (seed/backfill comparten timestamp)
+    // limit/offset puede duplicar/omitir filas entre páginas sin un orden total.
+    .order("id", { ascending: false })
     .range(offset, offset + limit);
 
   if (error) throw new Error(error.message);

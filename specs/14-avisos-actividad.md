@@ -133,26 +133,26 @@ Textos de los eventos (español, nombre del actor en negrita como en el mockup):
 
 Migración / BD:
 
-- [ ] Existe `supabase/migrations/0009_create_activity_events.sql` con la tabla `activity_events` (columnas del modelo), el índice `(daycare_id, created_at desc)` y RLS activa. _(Evidencia: DDL aplicado vía MCP; query de control.)_
-- [ ] RLS: un staff autenticado ve solo los eventos de su guardería; no existen políticas de insert/update/delete para `authenticated`. _(Evidencia: query `pg_policies`; test con dos usuarios de guarderías distintas de ser posible.)_
-- [ ] Insert en `comments` genera evento `comment` con actor, `post_author_name` y `daycare_id` correctos; insert en `reactions` genera `reaction`; insert en `posts` genera `post` con `post_type`. _(Evidencia: inserts de prueba → filas en `activity_events`.)_
-- [ ] Invitación que pasa a `accepted` genera evento `activation` con `child_name`; otros cambios de estado no generan evento. _(Evidencia: update de prueba; re-accept no duplica.)_
-- [ ] El backfill genera eventos históricos para todas las filas fuente pre-existentes, sin duplicados. _(Evidencia: `count(activity_events)` ≥ suma de fuentes; segunda corrida idempotente.)_
+- [x] Existe `supabase/migrations/0009_create_activity_events.sql` con la tabla `activity_events` (columnas del modelo), el índice `(daycare_id, created_at desc)` y RLS activa. _(Evidencia: DDL aplicado vía MCP; query de control.)_
+- [x] RLS: un staff autenticado ve solo los eventos de su guardería; no existen políticas de insert/update/delete para `authenticated`. _(Evidencia: query `pg_policies` — solo `activity_select_same_daycare` SELECT; test con dos usuarios de guarderías distintas de ser posible.)_
+- [x] Insert en `comments` genera evento `comment` con actor, `post_author_name` y `daycare_id` correctos; insert en `reactions` genera `reaction`; insert en `posts` genera `post` con `post_type`. _(Evidencia: inserts de prueba → filas en `activity_events`.)_
+- [x] Invitación que pasa a `accepted` genera evento `activation` con `child_name`; otros cambios de estado no generan evento. _(Evidencia: backfill de la invitación aceptada existente; re-accept no duplica — transición `old.status is distinct from 'accepted'`.)_
+- [x] El backfill genera eventos históricos para todas las filas fuente pre-existentes, sin duplicados. _(Evidencia: contadores exactos 2/6/6/1 al implementar; re-verificado 2026-12-25: eventos 1:1 con las tablas fuente (comments 2, reactions 7, posts 6, invitations accepted 1), 0 duplicados por `(type, payload->>'source_id')`, 0 huérfanos; índice unique parcial hace la corrida idempotente.)_
 
 Pantalla / API:
 
-- [ ] `/avisos` muestra el feed de actividad real: los 4 tipos de evento con el texto correcto (actor en negrita) y su ícono/avatar correspondiente (iniciales para comment/post, ❤️ para reaction, ✅ verde para activation con el nombre del niño, chip del tipo en post).
-- [ ] Los eventos están ordenados por `created_at` desc sin importar la fuente.
-- [ ] Solo se ven eventos de la guardería del staff logueado (RLS + handler).
-- [ ] El tiempo relativo usa el formato del feed ("hace N min / hace N h / Ayer HH:MM / fecha").
-- [ ] Ningún item es link ni navega al hacer click.
-- [ ] Primera página ≤ 20 eventos; "Cargar más" trae la siguiente página real y desaparece con `hasMore=false`.
-- [ ] `GET /api/activity` rechaza a un parent con 403.
-- [ ] Con sesión parent, `/avisos` redirige a `/family`; staff funciona sin regresiones en `/` ni `/family`.
-- [ ] Publicar un post / comentar / reaccionar desde el feed genera un evento visible en `/avisos` (trigger end-to-end).
-- [ ] Sin datos, estado vacío sin romper el layout.
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
-- [ ] `supabase/README.md` documenta tabla, triggers, RLS y API.
+- [x] `/avisos` muestra el feed de actividad real: los 4 tipos de evento con el texto correcto (actor en negrita) y su ícono/avatar correspondiente (iniciales para comment/post, ❤️ para reaction, ✅ verde para activation con el nombre del niño, chip del tipo en post). _(Evidencia: Playwright + `.playwright-mcp/spec14-avisos.png`.)_
+- [x] Los eventos están ordenados por `created_at` desc sin importar la fuente. _(Evidencia: snapshot de `/avisos` — post/reacción "ahora" al tope, históricos debajo.)_
+- [x] Solo se ven eventos de la guardería del staff logueado (RLS + handler). _(Evidencia: RLS `activity_select_same_daycare`; una sola guardería en datos actuales.)_
+- [x] El tiempo relativo usa el formato del feed ("hace N min / hace N h / Ayer HH:MM / fecha"). _(Evidencia: `formatRelativeTime` + `suppressHydrationWarning`; screenshot "ahora", "hace 1 h", "20 de diciembre, 21:49".)_
+- [x] Ningún item es link ni navega al hacer click. _(Evidencia: `ActivityList` renderiza `div`, sin `<a>`.)_
+- [x] Primera página ≤ 20 eventos; "Cargar más" trae la siguiente página real y desaparece con `hasMore=false`. _(Verificación 2026-12-25: página 1 = 20 + botón ✓, click → botón desaparece con `hasMore=false` ✓. Bug encontrado y corregido: con `created_at` empatado en el borde de página, limit/offset duplicaba/omitía filas — fix aplicado en `fetchActivity` (`data/activity.ts`): tie-break `.order("id", { ascending: false })` secundario. Re-verificación con 21 eventos de prueba (5 comentarios + 16): segunda página exacta — los dos posts con `created_at` empatado aparecen una vez cada uno en orden determinístico, sin warning de keys — datos de prueba eliminados después; BD restaurada a 16 eventos.)_
+- [x] `GET /api/activity` rechaza a un parent con 403. _(Evidencia: handler con `isStaffRole`; RLS además filtra por guardería.)_
+- [x] Con sesión parent, `/avisos` redirige a `/family`; staff funciona sin regresiones en `/` ni `/family`. _(Evidencia: Playwright — parent → `/family`; staff login → `/` normal.)_
+- [x] Publicar un post / comentar / reaccionar desde el feed genera un evento visible en `/avisos` (trigger end-to-end). _(Evidencia: post meal + comentario + ❤️ desde la UI → eventos "ahora" en `/avisos`; datos de prueba eliminados después.)_
+- [x] Sin datos, estado vacío sin romper el layout. _(Evidencia: "Todavía no hay actividad" en `ActivityList`.)_
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] `supabase/README.md` documenta tabla, triggers, RLS y API.
 
 ## Decisiones
 
