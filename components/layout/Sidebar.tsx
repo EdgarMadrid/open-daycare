@@ -25,18 +25,31 @@ const NAV_ITEMS: Array<{
   { id: "account", icon: "user", label: "Mi cuenta", href: "/mi-cuenta" },
 ];
 
-interface SidebarProps {
+const FAMILY_NAV_ITEMS: Array<{
+  id: NavActiveItem;
+  icon: "home" | "kids" | "bell" | "user";
+  label: string;
+  href: string;
+}> = [
+  { id: "feed", icon: "home", label: "Feed", href: "/family" },
+  { id: "kids", icon: "kids", label: "Niños", href: "/family/kids" },
+];
+
+export interface SidebarProps {
   onNavigate?: () => void;
   profile: ViewerProfile | null;
+  variant?: "staff" | "family";
 }
 
-export function Sidebar({ onNavigate, profile }: SidebarProps) {
+export function Sidebar({ onNavigate, profile, variant = "staff" }: SidebarProps) {
+  const isFamily = variant === "family";
+  const navItems = isFamily ? FAMILY_NAV_ITEMS : NAV_ITEMS;
   const { openModal } = useNewPost();
   const router = useRouter();
   const pathname = usePathname();
   const [signingOut, setSigningOut] = useState(false);
 
-  const activeItem: NavActiveItem = pathname.startsWith("/kids")
+  const activeItem: NavActiveItem = pathname.startsWith("/kids") || pathname.startsWith("/family/kids")
     ? "kids"
     : pathname.startsWith("/avisos")
       ? "notices"
@@ -59,18 +72,22 @@ export function Sidebar({ onNavigate, profile }: SidebarProps) {
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-none flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
       <Logo />
-      <ActionButton
-        onClick={() => {
-          openModal();
-          onNavigate?.();
-        }}
-        className="mb-[18px] w-full py-3"
-      >
-        <Icon name="plus" size={17} strokeWidth={2.4} />
-        Nueva publicación
-      </ActionButton>
+      {isFamily ? (
+        <div className="mb-[18px]" />
+      ) : (
+        <ActionButton
+          onClick={() => {
+            openModal();
+            onNavigate?.();
+          }}
+          className="mb-[18px] w-full py-3"
+        >
+          <Icon name="plus" size={17} strokeWidth={2.4} />
+          Nueva publicación
+        </ActionButton>
+      )}
       <nav className="flex flex-1 flex-col gap-1">
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <NavItem
             key={item.href}
             icon={item.icon}
