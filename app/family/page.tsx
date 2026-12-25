@@ -10,20 +10,26 @@ import { getViewerProfile } from "@/utils/profile";
 // fetchPosts valida el childId contra parent_children. Sin ComposeBox ni
 // acciones de publicación — POST /api/posts ya rechaza parents. El perfil
 // (cookies) vive tras un límite de Suspense junto al feed.
-export default async function FamilyHome({
+export default function FamilyHome({
   searchParams,
 }: {
   searchParams: Promise<{ child?: string }>;
 }) {
-  const { child } = await searchParams;
+  // La promesa de searchParams se resuelve tras el límite de Suspense
+  // (cacheComponents: el shell sigue prerenderizando estático).
   return (
     <Suspense fallback={<FeedSkeleton />}>
-      <FamilyHomeContent childId={child} />
+      <FamilyHomeContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function FamilyHomeContent({ childId }: { childId?: string }) {
+async function FamilyHomeContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ child?: string }>;
+}) {
+  const { child: childId } = await searchParams;
   const profile = await getViewerProfile();
   const name = profile?.name ?? "";
   const firstName = name.split(" ")[0];
