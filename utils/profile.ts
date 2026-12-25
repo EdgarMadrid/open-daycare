@@ -3,9 +3,7 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 
-export function isStaffRole(role: string | null | undefined): boolean {
-  return role === "staff" || role === "admin";
-}
+export { isStaffRole } from "./roles";
 
 export interface ViewerProfile {
   id: string;

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { AllergyNotice } from "@/components/kids/AllergyNotice";
 import { KidInfoTable } from "@/components/kids/KidInfoTable";
 import { KidBackLink, KidProfileHeader } from "@/components/kids/KidProfileHeader";
@@ -15,20 +14,9 @@ interface FamilyKidProfilePageProps {
 
 export const instant = false;
 
-export async function generateMetadata({
-  params,
-}: FamilyKidProfilePageProps): Promise<Metadata> {
-  const { id } = await params;
-  // Metadata runs outside the render pass: avoid the age math (Date reads).
-  const supabase = await createClient(await cookies());
-  const { data } = await supabase
-    .from("children")
-    .select("full_name")
-    .eq("id", id)
-    .maybeSingle();
-  return { title: data ? `${data.full_name} · OpenDayCare` : "OpenDayCare" };
-}
-
+// Perfil read-only del hijo; el título dinámico por nombre queda fuera del
+// alcance: generateMetadata corre fuera del render pass y leer cookies ahí
+// dispara prerender inestable bajo cacheComponents.
 // Perfil del hijo read-only (SPEC 13): reutiliza los componentes de
 // components/kids pero sin KidActionsPanel ni controles de edición. Solo se
 // muestra si el hijo está en parent_children del parent; hijo ajeno →

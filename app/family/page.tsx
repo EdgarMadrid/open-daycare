@@ -1,13 +1,22 @@
+import { Suspense } from "react";
 import { FeedHeader } from "@/components/feed/FeedHeader";
 import { FeedPosts } from "@/components/feed/FeedPosts";
 import { SectionSeparator } from "@/components/ui/SectionSeparator";
 import { getViewerProfile } from "@/utils/profile";
-import { Suspense } from "react";
 
 // Home del panel de familia (SPEC 13): mismo feed real de SPEC 12 (el
 // filtrado parent ya vive en fetchPosts). Sin ComposeBox ni acciones de
-// publicación — POST /api/posts ya rechaza parents.
-export default async function FamilyHome() {
+// publicación — POST /api/posts ya rechaza parents. El perfil (cookies)
+// vive tras un límite de Suspense junto al feed.
+export default function FamilyHome() {
+  return (
+    <Suspense fallback={<FeedSkeleton />}>
+      <FamilyHomeContent />
+    </Suspense>
+  );
+}
+
+async function FamilyHomeContent() {
   const profile = await getViewerProfile();
   const name = profile?.name ?? "";
   const firstName = name.split(" ")[0];
@@ -20,9 +29,7 @@ export default async function FamilyHome() {
         meta="El día de tu peque"
       />
       <SectionSeparator label="PUBLICADO HOY" />
-      <Suspense fallback={<FeedSkeleton />}>
-        <FeedPosts />
-      </Suspense>
+      <FeedPosts />
     </div>
   );
 }

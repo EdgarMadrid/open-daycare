@@ -86,7 +86,7 @@ async function FamilyKidsContent() {
         </p>
       </div>
       {kids.length > 0 ? (
-        <KidsBrowser kids={kids} rooms={[...new Set(kids.map((kid) => kid.room))]} />
+        <KidsBrowser kids={kids} rooms={[...new Set(kids.map((kid) => kid.room))]} hrefBase="/family/kids" />
       ) : (
         <p className="text-[14.5px] text-[#94887B]">
           Aún no tienes niños vinculados.

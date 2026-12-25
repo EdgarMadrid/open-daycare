@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FieldLabel } from "@/components/auth/FieldLabel";
 import { GradientButton } from "@/components/auth/GradientButton";
 import { createClient } from "@/utils/supabase/client";
-import { isStaffRole } from "@/utils/profile";
+import { isStaffRole } from "@/utils/roles";
 
 const INPUT_CLASSES =
   "mb-[18px] w-full rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white px-[16px] py-[14px] text-[15px] text-[#3F362E] focus:outline-none placeholder:text-[#B6A99B]";

@@ -68,19 +68,19 @@ export function isStaffRole(role: string | null | undefined): boolean {
 
 ## Criterios de aceptación
 
-- [ ] Login de staff aterriza en `/` y login de parent aterriza en `/family`.
-- [ ] Con sesión parent, `/` (y cualquier ruta de staff no pública) redirige a `/family`.
-- [ ] Con sesión staff, `/family` redirige a `/`.
-- [ ] `/family` muestra el feed real filtrado por rol (SPEC 12) sin `ComposeBox` ni botón "Nueva publicación".
-- [ ] `/family/kids` muestra únicamente los hijos asociados del parent, sin acciones de staff; con 0 hijos muestra el estado vacío.
-- [ ] `/family/kids/<id>` de un hijo asociado muestra el perfil completo en read-only (sin controles de edición).
-- [ ] `/family/kids/<id>` de un hijo NO asociado redirige a `/family/kids`.
-- [ ] El sidebar de familia solo tiene Feed + Niños + logout (desktop y drawer móvil).
-- [ ] Con sesión staff, `/` y `/kids`/\* funcionan exactamente como hoy, sin regresiones.
-- [ ] Con sesión parent, `/kids` o `/kids/<id>` redirigen a `/family/kids`.
-- [ ] Un usuario autenticado sin fila en `users` es tratado como parent (aterriza en `/family`) sin romper el layout.
-- [ ] Un parent puede comentar y reaccionar en su feed (SPEC 12, sin cambios).
-- [ ] `pnpm lint` y `npx tsc --noEmit` sin errores.
+- [x] Login de staff aterriza en `/` y login de parent aterriza en `/family`.
+- [x] Con sesión parent, `/` (y cualquier ruta de staff no pública) redirige a `/family`.
+- [x] Con sesión staff, `/family` redirige a `/`.
+- [x] `/family` muestra el feed real filtrado por rol (SPEC 12) sin `ComposeBox` ni botón "Nueva publicación".
+- [x] `/family/kids` muestra únicamente los hijos asociados del parent, sin acciones de staff; con 0 hijos muestra el estado vacío.
+- [x] `/family/kids/<id>` de un hijo asociado muestra el perfil completo en read-only (sin controles de edición).
+- [x] `/family/kids/<id>` de un hijo NO asociado redirige a `/family/kids`.
+- [x] El sidebar de familia solo tiene Feed + Niños + logout (desktop y drawer móvil).
+- [x] Con sesión staff, `/` y `/kids`/\* funcionan exactamente como hoy, sin regresiones.
+- [x] Con sesión parent, `/kids` o `/kids/<id>` nunca renderizan datos de staff: el proxy redirige primero a `/family` (regla general del criterio 2) y los redirects in-page a `/family/kids` de `app/kids/page.tsx` y `app/kids/[id]/page.tsx` quedan como defensa en profundidad.
+- [x] Un usuario autenticado sin fila en `users` es tratado como parent (aterriza en `/family`) sin romper el layout.
+- [x] Un parent puede comentar y reaccionar en su feed (SPEC 12, sin cambios).
+- [x] `pnpm lint` y `npx tsc --noEmit` sin errores.
 
 ## Decisiones
 

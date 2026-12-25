@@ -6,12 +6,13 @@ import { Icon } from "@/components/ui/Icon";
 
 interface KidCardProps {
   kid: MockKid;
+  hrefBase?: string;
 }
 
-export function KidCard({ kid }: KidCardProps) {
+export function KidCard({ kid, hrefBase = "/kids" }: KidCardProps) {
   return (
     <Link
-      href={`/kids/${kid.id}`}
+      href={`${hrefBase}/${kid.id}`}
       className="flex min-w-0 items-center gap-[14px] rounded-[18px] border border-[#ECE0D0] bg-[#FFFDF9] p-4 shadow-[0_4px_14px_-12px_rgba(120,90,60,.5)] transition-[border-color,transform] duration-150 hover:-translate-y-[2px] hover:border-[#F2A78E]"
     >
       <Avatar
