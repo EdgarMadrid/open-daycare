@@ -76,7 +76,11 @@ export async function POST(request: NextRequest) {
     const body = String(form.get("body") ?? "").trim();
     const type = String(form.get("type") ?? "").trim();
     const childIds = form.getAll("childIds").map(String).filter(Boolean);
-    const roomId = String(form.get("roomId") ?? "").trim();
+    const roomIds = [...form.getAll("roomIds"), form.getAll("roomId")]
+      .flat()
+      .map(String)
+      .filter(Boolean);
+    const allRooms = String(form.get("allRooms") ?? "").trim() === "1";
     const photos = form.getAll("photos").filter((entry): entry is File => entry instanceof File);
 
     if (!body) {
@@ -85,10 +89,13 @@ export async function POST(request: NextRequest) {
     if (!POST_TYPES.has(type)) {
       return NextResponse.json({ error: "Tipo de publicación inválido" }, { status: 400 });
     }
-    if (childIds.length === 0 && !roomId) {
+    if (childIds.length === 0 && roomIds.length === 0 && !allRooms) {
       return NextResponse.json({ error: "Elegí al menos un destinatario" }, { status: 400 });
     }
-    if (childIds.length > 0 && roomId) {
+    if (childIds.length > 0 && (roomIds.length > 0 || allRooms)) {
+      return NextResponse.json({ error: "Sala y niños son excluyentes" }, { status: 400 });
+    }
+    if (allRooms && roomIds.length > 0) {
       return NextResponse.json({ error: "Sala y niños son excluyentes" }, { status: 400 });
     }
     if (photos.length > MAX_PHOTOS) {
@@ -106,22 +113,29 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (roomId) {
-      const { data: room } = await supabase
+    if (roomIds.length > 0) {
+      const { data: validRooms } = await supabase
         .from("rooms")
         .select("id")
-        .eq("id", roomId)
-        .eq("daycare_id", profile.daycare_id ?? "")
-        .maybeSingle();
-      if (!room) {
+        .in("id", roomIds)
+        .eq("daycare_id", profile.daycare_id ?? "");
+      const validIds = new Set((validRooms ?? []).map((room) => room.id));
+      if (validIds.size !== new Set(roomIds).size) {
         return NextResponse.json({ error: "Sala inválida" }, { status: 400 });
       }
     }
 
-    // 1) Insert del post (autor real de la sesión).
+    // 1) Insert del post (autor real de la sesión). 1 sala → room_id (back-compat);
+    //    multi-sala → room_id null + filas post_rooms.
+    const uniqueRoomIds = [...new Set(roomIds)];
     const { data: post, error: postError } = await supabase
       .from("posts")
-      .insert({ author_id: auth.user.id, room_id: roomId || null, type, body })
+      .insert({
+        author_id: auth.user.id,
+        room_id: uniqueRoomIds.length === 1 ? uniqueRoomIds[0] : null,
+        type,
+        body,
+      })
       .select("id")
       .single();
     if (postError || !post) {
@@ -139,6 +153,7 @@ export async function POST(request: NextRequest) {
         await admin.storage.from("post-photos").remove(uploadedPaths);
       }
       await admin.from("post_children").delete().eq("post_id", postId);
+      await admin.from("post_rooms").delete().eq("post_id", postId);
       await admin.from("posts").delete().eq("id", postId);
     };
 
@@ -151,6 +166,18 @@ export async function POST(request: NextRequest) {
         console.error("POST /api/posts post_children", kidsError);
         await cleanup();
         return NextResponse.json({ error: "No se pudo etiquetar a los niños" }, { status: 500 });
+      }
+    }
+
+    // 2b) Filas post_rooms (multi-sala).
+    if (uniqueRoomIds.length > 1) {
+      const { error: roomsError } = await supabase
+        .from("post_rooms")
+        .insert(uniqueRoomIds.map((roomId) => ({ post_id: postId, room_id: roomId })));
+      if (roomsError) {
+        console.error("POST /api/posts post_rooms", roomsError);
+        await cleanup();
+        return NextResponse.json({ error: "No se pudo asignar las salas" }, { status: 500 });
       }
     }
 
@@ -193,6 +220,7 @@ export async function POST(request: NextRequest) {
       .single();
     if (fetchError || !raw) {
       console.error("POST /api/posts fetch", fetchError);
+      await cleanup();
       return NextResponse.json({ error: "No se pudo leer el post" }, { status: 500 });
     }
 
