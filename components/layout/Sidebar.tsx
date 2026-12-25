@@ -11,7 +11,7 @@ import { Logo } from "@/components/ui/Logo";
 import { NavItem } from "@/components/ui/NavItem";
 import { useNewPost } from "@/components/feed/NewPostContext";
 
-export type NavActiveItem = "feed" | "kids" | "notices" | "account";
+export type NavActiveItem = "feed" | "summary" | "kids" | "notices" | "account";
 
 const NAV_ITEMS: Array<{
   id: NavActiveItem;
@@ -27,12 +27,13 @@ const NAV_ITEMS: Array<{
 
 const FAMILY_NAV_ITEMS: Array<{
   id: NavActiveItem;
-  icon: "home" | "kids" | "bell" | "user";
+  icon: "home" | "kids" | "bell" | "user" | "sun";
   label: string;
   href: string;
 }> = [
   { id: "feed", icon: "home", label: "Feed", href: "/family" },
-  { id: "kids", icon: "kids", label: "Niños", href: "/family/kids" },
+  { id: "summary", icon: "sun", label: "Resumen del día", href: "/family/resumen-dia" },
+  { id: "account", icon: "user", label: "Mi cuenta", href: "/family/cuenta" },
 ];
 
 export interface SidebarProps {
@@ -49,13 +50,17 @@ export function Sidebar({ onNavigate, profile, variant = "staff" }: SidebarProps
   const pathname = usePathname();
   const [signingOut, setSigningOut] = useState(false);
 
-  const activeItem: NavActiveItem = pathname.startsWith("/kids") || pathname.startsWith("/family/kids")
-    ? "kids"
-    : pathname.startsWith("/avisos")
-      ? "notices"
-      : pathname.startsWith("/mi-cuenta")
-        ? "account"
-        : "feed";
+  const activeItem: NavActiveItem = pathname.startsWith("/family/resumen-dia")
+    ? "summary"
+    : pathname.startsWith("/family/cuenta")
+      ? "account"
+      : pathname.startsWith("/kids") || pathname.startsWith("/family/kids")
+        ? "kids"
+        : pathname.startsWith("/avisos")
+          ? "notices"
+          : pathname.startsWith("/mi-cuenta")
+            ? "account"
+            : "feed";
 
   const name = profile?.name ?? "Cargando…";
   const initial = profile?.initial ?? "C";
