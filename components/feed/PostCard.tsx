@@ -7,9 +7,11 @@ import { PostCardHeader } from "./PostCardHeader";
 
 interface PostCardProps {
   post: PostViewModel;
+  canEdit?: boolean;
+  onUpdated?: (post: PostViewModel) => void;
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, canEdit, onUpdated }: PostCardProps) {
   return (
     <article className="rounded-[20px] border border-[#ECE0D0] bg-[#FFFDF9] px-[22px] py-5 shadow-[0_4px_16px_-12px_rgba(120,90,60,.5)]">
       <PostCardHeader post={post} />
@@ -18,7 +20,7 @@ export function PostCard({ post }: PostCardProps) {
       <div className="mt-3">
         <PhotoGrid photos={post.photos} postBody={post.body} />
       </div>
-      <PostCardFooter post={post} />
+      <PostCardFooter post={post} canEdit={canEdit} onUpdated={onUpdated} />
     </article>
   );
 }

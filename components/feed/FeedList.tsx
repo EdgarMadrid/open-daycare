@@ -8,9 +8,10 @@ import type { PostViewModel } from "@/data/posts";
 interface FeedListProps {
   initialPosts: PostViewModel[];
   initialHasMore: boolean;
+  canEdit?: boolean;
 }
 
-export function FeedList({ initialPosts, initialHasMore }: FeedListProps) {
+export function FeedList({ initialPosts, initialHasMore, canEdit = false }: FeedListProps) {
   const [posts, setPosts] = useState<PostViewModel[]>(initialPosts);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -49,7 +50,14 @@ export function FeedList({ initialPosts, initialHasMore }: FeedListProps) {
   return (
     <div className="flex flex-col gap-4">
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard
+          key={post.id}
+          post={post}
+          canEdit={canEdit}
+          onUpdated={(updated) =>
+            setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+          }
+        />
       ))}
       {hasMore && (
         <button
