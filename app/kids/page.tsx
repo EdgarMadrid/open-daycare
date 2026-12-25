@@ -36,10 +36,10 @@ async function KidsContent() {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  // Children data is staff-only: parents are bounced to the feed.
+  // Children data is staff-only: parents are bounced to their family panel.
   const role = await getUserRole(cookieStore);
   if (role === "parent") {
-    redirect("/");
+    redirect("/family/kids");
   }
 
   const [kidsResult, roomsResult] = await Promise.all([

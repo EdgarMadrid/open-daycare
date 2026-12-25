@@ -59,10 +59,10 @@ async function KidProfileContent({ id }: { id: string }) {
   // Suspend prerender before any Supabase call: auth-js reads Date.now()
   // internally (session expiry check), which the prerender detector flags.
   await io();
-  // Children data is staff-only: parents are bounced to the feed.
+  // Children data is staff-only: parents are bounced to their family panel.
   const role = await getUserRole(await cookies());
   if (role === "parent") {
-    redirect("/");
+    redirect("/family/kids");
   }
 
   const kid = await findKid(id);
