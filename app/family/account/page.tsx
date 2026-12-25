@@ -46,7 +46,7 @@ async function AccountContent() {
 
   const { data: profile } = await supabase
     .from("users")
-    .select("role, full_name")
+    .select("role, full_name, notify_on_post, daily_summary_enabled")
     .eq("id", auth.user.id)
     .maybeSingle();
 
@@ -131,6 +131,8 @@ async function AccountContent() {
 
       <NotificationToggles
         labels={["Avisos cuando se publica algo", "Resumen diario (19:00)"]}
+        initialValues={[profile?.notify_on_post ?? true, profile?.daily_summary_enabled ?? true]}
+        userId={auth.user.id}
       />
 
       {/* Contraseña: modal (SPEC 16). Ayuda y soporte: mailto (SPEC 16). */}
