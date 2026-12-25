@@ -6,8 +6,9 @@ import { FeedList } from "@/components/feed/FeedList";
 import type { PostViewModel } from "@/data/posts";
 
 // Server component: carga la primera página del feed (dinámica, lee cookies).
-// Vive tras un límite de <Suspense> en la home.
-export async function FeedPosts() {
+// Vive tras un límite de <Suspense> en la home. `childId` filtra por niño
+// (SPEC 15, solo aplica en el feed de familia).
+export async function FeedPosts({ childId }: { childId?: string } = {}) {
   let initialPosts: PostViewModel[] = [];
   let initialHasMore = false;
   let canEdit = false;
@@ -22,7 +23,7 @@ export async function FeedPosts() {
         .eq("id", auth.user.id)
         .maybeSingle();
       if (profile) {
-        const page = await fetchPosts(supabase, profile, auth.user.id, 20, 0);
+        const page = await fetchPosts(supabase, profile, auth.user.id, 20, 0, childId ?? null);
         initialPosts = page.posts;
         initialHasMore = page.hasMore;
         canEdit = profile.role !== "parent";
@@ -32,5 +33,12 @@ export async function FeedPosts() {
     console.error("home feed", error);
   }
 
-  return <FeedList initialPosts={initialPosts} initialHasMore={initialHasMore} canEdit={canEdit} />;
+  return (
+    <FeedList
+      initialPosts={initialPosts}
+      initialHasMore={initialHasMore}
+      canEdit={canEdit}
+      childId={childId}
+    />
+  );
 }
