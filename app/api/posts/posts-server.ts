@@ -11,7 +11,8 @@ export const POST_SELECT =
   "post_photos(id, url, position)," +
   "comments(id, author_id, body, created_at, author:users!comments_author_id_fkey(full_name))," +
   "reactions(count)," +
-  "my_reaction:reactions(user_id)";
+  "my_reaction:reactions(user_id)," +
+  "reaction_users:reactions(user_id, users!reactions_user_id_fkey(full_name))";
 
 export type RawPostRow = Omit<PostRowLike, "room_name" | "author_name" | "comments"> & {
   room: { name: string } | null;

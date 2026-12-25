@@ -29,6 +29,7 @@ export interface PostViewModel {
   photos: PostPhotoVM[];
   reactionCount: number;
   reactedByMe: boolean;
+  reactionUsers?: string[]; // full_name de hasta 3 usuarios que reaccionaron
   comments: PostCommentVM[];
 }
 
@@ -107,6 +108,7 @@ export interface PostRowLike {
   post_photos: Array<Pick<PostPhotoVM, "id" | "url" | "position">> | null;
   reactions: Array<{ count: number }> | null;
   my_reaction: Array<unknown> | null;
+  reaction_users?: Array<{ user_id: string; users: { full_name: string } | null } | null> | null;
   comments: Array<{
     id: string;
     author_id: string;
@@ -139,6 +141,9 @@ export function mapPostRow(row: PostRowLike): PostViewModel {
     })),
     reactionCount: row.reactions?.[0]?.count ?? 0,
     reactedByMe: (row.my_reaction ?? []).length > 0,
+    reactionUsers: (row.reaction_users ?? [])
+      .map((reaction) => reaction?.users?.full_name)
+      .filter((name): name is string => Boolean(name)),
     comments: (row.comments ?? []).map((comment) => ({
       id: comment.id,
       authorId: comment.author_id,
