@@ -9,9 +9,15 @@ interface FeedListProps {
   initialPosts: PostViewModel[];
   initialHasMore: boolean;
   canEdit?: boolean;
+  childId?: string;
 }
 
-export function FeedList({ initialPosts, initialHasMore, canEdit = false }: FeedListProps) {
+export function FeedList({
+  initialPosts,
+  initialHasMore,
+  canEdit = false,
+  childId,
+}: FeedListProps) {
   const [posts, setPosts] = useState<PostViewModel[]>(initialPosts);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -31,7 +37,9 @@ export function FeedList({ initialPosts, initialHasMore, canEdit = false }: Feed
     if (loadingMore) return;
     setLoadingMore(true);
     try {
-      const response = await fetch(`/api/posts?limit=20&offset=${posts.length}`);
+      const response = await fetch(
+        `/api/posts?limit=20&offset=${posts.length}${childId ? `&childId=${encodeURIComponent(childId)}` : ""}`,
+      );
       const payload = (await response.json()) as {
         posts?: PostViewModel[];
         hasMore?: boolean;

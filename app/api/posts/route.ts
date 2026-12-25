@@ -42,8 +42,18 @@ export async function GET(request: NextRequest) {
 
     const limit = Math.min(Number(request.nextUrl.searchParams.get("limit") ?? 20) || 20, 50);
     const offset = Math.max(Number(request.nextUrl.searchParams.get("offset") ?? 0) || 0, 0);
+    // Filtro por niño (SPEC 15): fetchPosts lo valida contra parent_children;
+    // si no aplica (childId ajeno o staff), se ignora sin error.
+    const childId = request.nextUrl.searchParams.get("childId");
 
-    const { posts, hasMore } = await fetchPosts(supabase, profile, auth.user.id, limit, offset);
+    const { posts, hasMore } = await fetchPosts(
+      supabase,
+      profile,
+      auth.user.id,
+      limit,
+      offset,
+      childId,
+    );
     return NextResponse.json({ posts, hasMore });
   } catch (error) {
     console.error("GET /api/posts", error);

@@ -55,6 +55,7 @@ export async function fetchPosts(
   userId: string,
   limit: number,
   offset: number,
+  childId?: string | null,
 ): Promise<{ posts: PostViewModel[]; hasMore: boolean }> {
   if (profile.role === "parent") {
     const { data: links } = await supabase
@@ -63,13 +64,18 @@ export async function fetchPosts(
       .eq("parent_id", userId);
     const childIds = (links ?? []).map((link) => link.child_id);
 
+    // Filtro por niño (SPEC 15): solo aplica si el childId pertenece al
+    // parent; si no, se ignora (equivale a "Todos", sin 400).
+    const scopedIds =
+      childId && childIds.includes(childId) ? [childId] : childIds;
+
     // Salas donde están sus hijos (para los announcements de sala).
     const roomIds = new Set<string>();
-    if (childIds.length > 0) {
+    if (scopedIds.length > 0) {
       const { data: kids } = await supabase
         .from("children")
         .select("room_id")
-        .in("id", childIds);
+        .in("id", scopedIds);
       for (const kid of kids ?? []) {
         if (kid.room_id) roomIds.add(kid.room_id);
       }
@@ -80,11 +86,11 @@ export async function fetchPosts(
     // b) announcements de las salas de sus hijos.
     // a) posts etiquetados con sus hijos que no sean announcement
     //    (embed !inner: sin etiquetas la fila queda excluida);
-    const tagged = childIds.length
+    const tagged = scopedIds.length
       ? await supabase
           .from("posts")
           .select(POST_SELECT.replace("post_children(children(full_name))", "post_children!inner(children(full_name))"))
-          .in("post_children.child_id", childIds)
+          .in("post_children.child_id", scopedIds)
           .neq("type", "announcement")
           .order("published_at", { ascending: false })
           .limit(offset + limit)
@@ -100,13 +106,15 @@ export async function fetchPosts(
           .limit(offset + limit)
       : { data: [], error: null as { message: string } | null };
     // d) announcements multi-sala (post_rooms) que tocan salas de sus hijos.
-    //    2 pasos: el embed !inner filtraría también las filas embebidas
-    //    (perderíamos el nombre de las demás salas).
+    //    2 pasos: el !inner en la query de ids filtra filas padre (sin él el
+    //    filtro embed es no-op y se cuelan announcements de salas ajenas);
+    //    la query completa del paso 2 (sin filtro) conserva los nombres de
+    //    todas las salas del post.
     let multiRoomRows: RawPostRow[] = [];
     if (roomList.length) {
       const ids = await supabase
         .from("posts")
-        .select("id, post_rooms(room_id)")
+        .select("id, post_rooms!inner(room_id)")
         .eq("type", "announcement")
         .in("post_rooms.room_id", roomList)
         .order("published_at", { ascending: false })
