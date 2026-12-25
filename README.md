@@ -1,6 +1,53 @@
 # Open Daycare
 
-Aplicación de guardería construida con [Next.js](https://nextjs.org) 16 (App Router), React 19, Tailwind CSS 4 y [Supabase](https://supabase.com) como base de datos / autenticación.
+Aplicación de guardería construida con [Next.js](https://nextjs.org) 16 (App Router), React 19, Tailwind CSS 4 y [Supabase](https://supabase.com) como backend (base de datos + autenticación).
+
+## Stack
+
+| Capa               | Tecnología                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework          | Next.js 16.5 (App Router, `cacheComponents` y `partialPrefetching` activados) + React 19.3                                                                                                       |
+| Estilos            | Tailwind CSS 4, compilado con Turbopack vía `experimental.turbopack.rules` en `next.config.ts` (no PostCSS)                                                                                      |
+| Backend            | Supabase (auth, base de datos Postgres y storage) consumido desde el servidor/cliente con `@supabase/supabase-js` y `@supabase/ssr`                                                              |
+| Base de datos      | PostgreSQL gestionada por Supabase; esquema migrado con Supabase CLI. Referencia del schema: `../07-DB-Schema/opendaycare-database-schema.md` (apuntado por `opencode.json` → `references.docs`) |
+| Emails             | [Resend](https://resend.com) (`resend`)                                                                                                                                                          |
+| Lenguaje           | TypeScript                                                                                                                                                                                       |
+| Gestor de paquetes | pnpm (obligatorio, no usar npm)                                                                                                                                                                  |
+
+## Estructura del proyecto
+
+```
+app/                    # App Router: rutas vivas de la aplicación
+  page.tsx              # Home (feed)
+  kids/                 # Listado y detalle de niños (kids/[id])
+  auth/login            # Login
+  auth/activate-account # Activación de cuenta
+components/
+  feed/                 # UI del feed
+  kids/                 # UI de niños
+  auth/                 # UI de autenticación
+  layout/               # AppShell, Sidebar, Topbar
+  ui/                   # Primitivas compartidas (Avatar, Badge, Chip, Icon…)
+data/                   # Mocks en memoria (mock-kids.ts, mock-posts.ts, mock-invites.ts);
+                        # aún activos para pantallas no migradas a Supabase
+utils/supabase/         # Helpers de cliente Supabase — usar SIEMPRE estos, nunca clientes ad-hoc:
+  server.ts             # createClient(cookieStore) — Server Components / Route Handlers
+  client.ts             # createClient() — Client Components ("use client")
+  proxy.ts              # updateSession(request) — refresh de sesión, invocado por proxy.ts en la raíz
+specs/                  # Specs por feature, NN-slug.md
+  01-07/                # Specs de UI/app (todas implementadas)
+  database/             # Specs de base de datos (08-daycares-table, 09-users-table);
+                        # todo spec futuro que toque Supabase/DB va aquí
+references/Open-DayCare/ # Mockups estáticos de diseño (pantallas/*.dc.html + screenshots). Solo referencia
+opencode.json           # Config de OpenCode + MCP de Supabase + references.docs
+.env.template           # Plantilla de variables de entorno
+```
+
+Convenciones importantes:
+
+- Código limpio con nombres, funciones y variables en inglés.
+- Next.js 16 usa la convención `proxy.ts` en la raíz (NO `middleware`, deprecado).
+- El README original de create-next-app no aplica: confía en el código/config por encima de él.
 
 ## Requisitos
 
@@ -24,11 +71,11 @@ Aplicación de guardería construida con [Next.js](https://nextjs.org) 16 (App R
 
    Variables clave:
 
-   | Variable | Descripción |
-   | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase (`https://xxxxx.supabase.co`) |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave publishable / anon key |
-   | `NEXT_PUBLIC_APP_URL` | URL local (`http://localhost:3000`) |
+   | Variable                               | Descripción                                             |
+   | -------------------------------------- | ------------------------------------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | URL del proyecto Supabase (`https://xxxxx.supabase.co`) |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave publishable / anon key                            |
+   | `NEXT_PUBLIC_APP_URL`                  | URL local (`http://localhost:3000`)                     |
 
 3. Arrancar el servidor de desarrollo:
 
@@ -43,10 +90,12 @@ Otros comandos útiles:
 ```bash
 pnpm run build   # build de producción
 pnpm run lint    # lint
-npx tsc --noEmit # verificación de tipos
+npx tsc --noEmit # verificación de tipos (no hay script de test ni typecheck)
+pnpm run db:push # aplicar migraciones al proyecto remoto de Supabase
+pnpm run db:reset # resetear la base de datos local de Supabase
 ```
 
-> **Nota:** el proyecto está conectado a Supabase (no a bases de datos locales). Los datos de las pantallas todavía no migradas provienen de mocks en `data/`.
+> **Nota:** el proyecto está conectado a Supabase (no a bases de datos locales). Los datos de las pantallas todavía no migradas provienen de mocks en `data/`. Nunca commitear `.env` ni exponer claves.
 
 ## Supabase CLI
 
