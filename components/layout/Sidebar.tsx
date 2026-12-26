@@ -32,7 +32,7 @@ const FAMILY_NAV_ITEMS: Array<{
   href: string;
 }> = [
   { id: "feed", icon: "home", label: "Feed", href: "/family" },
-  { id: "summary", icon: "sun", label: "Resumen del día", href: "/family/daily-summary" },
+  { id: "summary", icon: "sun", label: "Resumen del día", href: "/summary" },
   { id: "account", icon: "user", label: "Mi cuenta", href: "/family/account" },
 ];
 
@@ -50,7 +50,7 @@ export function Sidebar({ onNavigate, profile, variant = "staff" }: SidebarProps
   const pathname = usePathname();
   const [signingOut, setSigningOut] = useState(false);
 
-  const activeItem: NavActiveItem = pathname.startsWith("/family/daily-summary")
+  const activeItem: NavActiveItem = pathname.startsWith("/summary")
     ? "summary"
     : pathname.startsWith("/family/account")
       ? "account"
