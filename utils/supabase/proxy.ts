@@ -91,7 +91,7 @@ export async function updateSession(request: NextRequest) {
   if (path.startsWith("/posts")) {
     return supabaseResponse;
   }
-  const isStaffArea = !path.startsWith("/family");
+  const isStaffArea = !path.startsWith("/family") && !path.startsWith("/summary");
 
   if (staff === isStaffArea) {
     // IMPORTANT: You *must* return the supabaseResponse object as it is. If you

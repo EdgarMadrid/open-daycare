@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { audienceLabel, type PostViewModel } from "@/data/posts";
+import { audienceLabel, formatNapDuration, type PostViewModel } from "@/data/posts";
 import { PhotoGrid } from "./PhotoGrid";
 import { PostCardFooter } from "./PostCardFooter";
 import { PostCardHeader } from "./PostCardHeader";
@@ -29,6 +29,11 @@ export function PostCard({ post, canEdit, onUpdated }: PostCardProps) {
       <PostCardHeader post={post} />
       <div className="mb-[10px] text-[12.5px] text-[#A89A8B]">Para: {audienceLabel(post)}</div>
       <p className="m-0 text-[15.5px] leading-[1.55] text-[#4A4038]">{post.body}</p>
+      {post.type === "nap" && post.durationMinutes != null && (
+        <p className="m-0 mt-1 text-[14px] font-extrabold text-[#7B5FC0]">
+          Durmió {formatNapDuration(post.durationMinutes)}
+        </p>
+      )}
       <div className="mt-3">
         <PhotoGrid photos={post.photos} postBody={post.body} expand={false} />
       </div>

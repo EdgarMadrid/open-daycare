@@ -3,7 +3,7 @@ import { mapPostRow, type PostRowLike, type PostViewModel } from "@/data/posts";
 
 // Select anidado compartido por el handler y el helper server del feed.
 export const POST_SELECT =
-  "id, author_id, type, body, published_at," +
+  "id, author_id, type, body, duration_minutes, published_at," +
   "room:rooms!posts_room_id_fkey(name)," +
   "post_rooms(rooms!post_rooms_room_id_fkey(name))," +
   "author:users!posts_author_id_fkey(full_name)," +

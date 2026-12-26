@@ -92,6 +92,25 @@ export async function POST(request: NextRequest) {
       .filter(Boolean);
     const allRooms = String(form.get("allRooms") ?? "").trim() === "1";
     const photos = form.getAll("photos").filter((entry): entry is File => entry instanceof File);
+    // Duración de siesta (SPEC 13): solo válida para type=nap.
+    const durationRaw = String(form.get("durationMinutes") ?? "").trim();
+    let durationMinutes: number | null = null;
+    if (durationRaw !== "") {
+      const parsed = Number(durationRaw);
+      if (!Number.isInteger(parsed) || parsed < 0 || parsed > 1440) {
+        return NextResponse.json(
+          { error: "La duración debe ser de 0 a 1440 minutos" },
+          { status: 400 },
+        );
+      }
+      if (type !== "nap") {
+        return NextResponse.json(
+          { error: "La duración solo aplica a Siesta" },
+          { status: 400 },
+        );
+      }
+      durationMinutes = parsed;
+    }
 
     if (!body) {
       return NextResponse.json({ error: "La descripción es requerida" }, { status: 400 });
@@ -145,6 +164,7 @@ export async function POST(request: NextRequest) {
         room_id: uniqueRoomIds.length === 1 ? uniqueRoomIds[0] : null,
         type,
         body,
+        duration_minutes: durationMinutes,
       })
       .select("id")
       .single();

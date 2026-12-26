@@ -23,6 +23,7 @@ export interface PostViewModel {
   authorName: string;
   type: PostType; // mismos ids del modal; el enum incluye "mood" (desvío registrado)
   body: string;
+  durationMinutes: number | null; // solo posts nap (SPEC 13)
   publishedAt: string; // ISO
   roomName: string | null; // solo posts de una sala
   roomsNames: string[]; // posts multi-sala
@@ -102,6 +103,7 @@ export interface PostRowLike {
   author_id: string;
   type: string;
   body: string;
+  duration_minutes: number | null;
   published_at: string;
   room_name: string | null;
   author_name: string | null;
@@ -129,6 +131,7 @@ export function mapPostRow(row: PostRowLike, viewerId: string): PostViewModel {
     authorName,
     type: row.type as PostType,
     body: row.body,
+    durationMinutes: row.duration_minutes ?? null,
     publishedAt: row.published_at,
     roomName: row.room_name,
     roomsNames: (row.post_rooms ?? [])
@@ -161,6 +164,16 @@ export function mapPostRow(row: PostRowLike, viewerId: string): PostViewModel {
       createdAt: comment.created_at,
     })),
   };
+}
+
+// Duración de siesta (SPEC 13): "1h 30", "45 min" (null → null).
+export function formatNapDuration(minutes: number | null): string | null {
+  if (minutes == null) return null;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours > 0 && mins > 0) return `${hours}h ${mins}`;
+  if (hours > 0) return `${hours}h`;
+  return `${mins} min`;
 }
 
 // Audiencia: "toda la sala {nombre}" o "familias de …" (1 niño → singular).
