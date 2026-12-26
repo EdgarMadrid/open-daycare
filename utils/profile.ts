@@ -34,12 +34,20 @@ export const getViewerProfile = cache(
 
       const name =
         profile?.full_name ?? auth.user.email?.split("@")[0] ?? "Usuario";
+      // Embed many-to-one `daycares(name)`: PostgREST devuelve objeto (no
+      // array); el tipado generado lo declara como array.
+      const daycare = (profile?.daycares ?? null) as
+        | { name?: string }
+        | { name?: string }[]
+        | null;
       return {
         id: auth.user.id,
         name,
         initial: name.charAt(0).toUpperCase(),
         role: profile?.role ?? null,
-        daycareName: profile?.daycares?.[0]?.name ?? null,
+        daycareName: Array.isArray(daycare)
+          ? daycare[0]?.name ?? null
+          : daycare?.name ?? null,
       };
     } catch (error) {
       console.error("viewer profile", error);
