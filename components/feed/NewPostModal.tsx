@@ -61,6 +61,8 @@ export function NewPostModal() {
   const [selectedRoomIds, setSelectedRoomIds] = useState<string[]>([]);
   const [allRooms, setAllRooms] = useState(false);
   const [type, setType] = useState<PostType>("meal");
+  const [durationHours, setDurationHours] = useState("");
+  const [durationMins, setDurationMins] = useState("");
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -204,6 +206,11 @@ export function NewPostModal() {
       selectedKidIds.forEach((id) => formData.append("childIds", id));
       selectedRoomIds.forEach((id) => formData.append("roomIds", id));
       if (allRooms) formData.set("allRooms", "1");
+      if (type === "nap") {
+        const hours = Number(durationHours) || 0;
+        const mins = Number(durationMins) || 0;
+        if (hours > 0 || mins > 0) formData.set("durationMinutes", String(hours * 60 + mins));
+      }
       files.forEach((file) => formData.append("photos", file));
 
       const response = await fetch("/api/posts", { method: "POST", body: formData });
@@ -347,6 +354,42 @@ export function NewPostModal() {
               );
             })}
           </div>
+
+          {type === "nap" && (
+            <>
+              <SectionLabel>DURACIÓN DE LA SIESTA (OPCIONAL)</SectionLabel>
+              <div className="mb-[22px] flex items-center gap-3">
+                <label className="flex items-center gap-2 text-sm font-bold text-[#6E6359]">
+                  <input
+                    type="number"
+                    min={0}
+                    max={24}
+                    value={durationHours}
+                    onChange={(event) =>
+                      setDurationHours(event.target.value.replace(/\D/g, "").slice(0, 2))
+                    }
+                    placeholder="0"
+                    className="w-[70px] rounded-[10px] border-[1.5px] border-[#EADFD0] bg-white px-3 py-2 text-center text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B]"
+                  />
+                  horas
+                </label>
+                <label className="flex items-center gap-2 text-sm font-bold text-[#6E6359]">
+                  <input
+                    type="number"
+                    min={0}
+                    max={59}
+                    value={durationMins}
+                    onChange={(event) =>
+                      setDurationMins(event.target.value.replace(/\D/g, "").slice(0, 2))
+                    }
+                    placeholder="0"
+                    className="w-[70px] rounded-[10px] border-[1.5px] border-[#EADFD0] bg-white px-3 py-2 text-center text-[15px] text-[#3F362E] outline-none placeholder:text-[#B6A99B]"
+                  />
+                  minutos
+                </label>
+              </div>
+            </>
+          )}
 
           <SectionLabel>DESCRIPCIÓN</SectionLabel>
           <textarea
