@@ -22,7 +22,7 @@ const NAV_ITEMS: Array<{
   { id: "feed", icon: "home", label: "Feed", href: "/" },
   { id: "kids", icon: "kids", label: "Niños", href: "/kids" },
   { id: "notices", icon: "bell", label: "Avisos", href: "/avisos" },
-  { id: "account", icon: "user", label: "Mi cuenta", href: "/mi-cuenta" },
+  { id: "account", icon: "user", label: "Mi cuenta", href: "/account" },
 ];
 
 const FAMILY_NAV_ITEMS: Array<{
@@ -58,7 +58,7 @@ export function Sidebar({ onNavigate, profile, variant = "staff" }: SidebarProps
         ? "kids"
         : pathname.startsWith("/avisos")
           ? "notices"
-          : pathname.startsWith("/mi-cuenta")
+          : pathname.startsWith("/account")
             ? "account"
             : "feed";
 
