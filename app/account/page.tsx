@@ -55,10 +55,14 @@ async function AccountContent() {
   const name = profile?.full_name ?? auth.user.email?.split("@")[0] ?? "Usuario";
   const email = auth.user.email ?? "";
 
-  // Meta "Rol · Daycare" (mismo cálculo que la sidebar).
-  const daycare = Array.isArray(profile?.daycares)
-    ? profile.daycares[0]?.name ?? null
-    : null;
+  // Meta "Rol · Daycare" (mismo cálculo que la sidebar). El embed
+  // many-to-one `daycares(name)` devuelve objeto (no array) según PostgREST.
+  const d = profile?.daycares as
+    | { name?: string }
+    | { name?: string }[]
+    | undefined
+    | null;
+  const daycare = d ? (Array.isArray(d) ? d[0]?.name : d.name) : null;
   const meta =
     [
       profile?.role
